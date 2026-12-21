@@ -1,0 +1,914 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,microtype,booktabs,enumitem,xurl}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+
+\hypersetup{
+  pdftitle={Tate--Shafarevich Finiteness Breaks on Number-Field Curves, Yet the Discrete Selmer Conjecture Holds},
+  pdfauthor={Dave Goel}
+}
+
+\setlength{\emergencystretch}{2em}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Gm}{\mathbf G_m}
+\DeclareMathOperator{\Br}{Br}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\Sha}{Sha}
+
+\title[Tate--Shafarevich Finiteness and the Discrete Selmer Conjecture]{Tate--Shafarevich Finiteness Breaks on Number-Field Curves, Yet the Discrete Selmer Conjecture Holds}
+\author{Dave Goel}
+\subjclass[2020]{Primary 11G35; Secondary 14G25, 11E72, 14K15}
+\keywords{Tate--Shafarevich group, local-global principle, algebraic tori, abelian varieties, specialization, discrete Selmer group, Galois cohomology}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25489762}{December 21, 2026, 13:08 UTC}\footnotemark[1]
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+Let $K$ be the function field of a smooth geometrically integral
+variety of positive dimension over a finitely generated field $k$
+of characteristic zero. We use completions only at the prime
+divisors of this variety. We prove that the localization map on
+torsors has finite fibres for every algebraic group with solvable
+identity component if and only if the transcendence degree of $K$
+over the rationals is at least two. On every curve over a number
+field, for each $m>1$ we construct a norm-one torus whose
+Tate--Shafarevich group contains infinitely many independent classes
+of order $m$. This answers a question of Harari and Szamuely
+negatively even over $\Q(t)$. For abelian varieties finiteness
+holds in every positive dimension. In fact specialization of
+abelian torsors at any one closed point of a smooth base of good
+reduction has finite kernel. We deduce the discrete Selmer conjecture
+of Sa\"idi and Tamagawa and simultaneous specialization for the full
+Tate module over finitely generated fields of characteristic zero.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{Public chronology (all times UTC; \href{https://github.com/david44hello/paper_tate-shafarevich-number-field-curves-discrete-selmer/tree/main/timestamps}{timestamp proofs} on GitHub):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]
+\item \textbf{2026-12-21, 13:06 UTC} --- v1 (GitHub): Full PDF and \LaTeX{} source posted publicly at \url{https://github.com/david44hello/paper_tate-shafarevich-number-field-curves-discrete-selmer/tree/v1}
+\item \textbf{2026-12-21, 13:08 UTC} --- v1 (Zenodo / DataCite DOI): Registered \href{https://doi.org/10.5281/zenodo.25489762}{doi:10.5281/zenodo.25489762} (latest version at \href{https://doi.org/10.5281/zenodo.25489761}{doi:10.5281/zenodo.25489761}).
+\end{itemize}}
+\footnotetext[2]{Lean formalization forthcoming.}
+
+\section{Introduction}
+
+Consider the equation $N_{L/K}(x)=a$ for $a\in K^\times$ and a
+finite extension $L/K$ of $K=\Q(t)$. Identify two right-hand sides
+if their quotient is a
+norm. For the extension obtained by adjoining
+$\sqrt t,\sqrt{t-9},\sqrt{t-25}$, every fourth power of a nonzero rational
+number is a norm over the completion at every closed point of the
+projective line, including infinity. Yet the classes of $p^4$ for
+all sufficiently large rational primes $p$ are independent of order
+two. The valuations detecting them come from the primes of $\Q$.
+What changes if one adjoins another independent variable to the
+field of constants, while still testing just the closed points of
+the line?
+
+\subsection*{Results}
+Let $k$ be finitely generated over $\Q$ and let $X/k$ be smooth,
+geometrically integral and of positive dimension. Set $K=k(X)$.
+Write $X^{(1)}$ for the codimension-one points, $K_v$ for the
+completion at $v$ and
+\[
+ \lambda_{X,G}:H^1(K,G)\longrightarrow
+          \prod_{v\in X^{(1)}} H^1(K_v,G),\qquad
+ \Sha_X(G)=\lambda_{X,G}^{-1}(1).
+\]
+Here $G$ is an algebraic group of finite type over $K$. We use
+pointed sets for noncommutative groups. For commutative $G$ we
+also denote the trivial class by zero. All these valuations are
+trivial on $k$. We impose no conditions at omitted divisors of a
+compactification.
+
+\newpage
+\begin{theorem}\label{main}
+The following are equivalent.
+\begin{enumerate}[label=(\roman*)]
+\item $\operatorname{trdeg}_{\Q}K\ge 2$.
+\item $\lambda_{X,G}$ has finite fibres for every $G$ with solvable
+identity component.
+\item $\Sha_X(T)$ is finite for every norm-one torus $T$ of a
+finite abelian extension of $K$.
+\end{enumerate}
+When (i) fails, for every integer $m>1$ one can arrange
+$\bigoplus_{j\ge 1}\Z/m\subseteq\Sha_X(T)$ for a single such
+torus depending on $m$.
+\end{theorem}
+
+The implication (ii) to (iii) is immediate. When (i) fails, $k$ is
+a number field and $X$ a curve. Section~\ref{sec:curves} proves the
+last assertion on its smooth projective completion. The classes
+still pass all tests on $X$. We also construct examples with
+everywhere good reduction. The implication (i) to (ii) is
+Theorem~\ref{hi:solvable}; no finiteness theorem is claimed here for
+arbitrary semisimple groups. Its abelian input is of independent interest.
+
+\begin{theorem}\label{mainab}
+For every abelian variety $A/K$, the group $\Sha_X(A)$ is finite,
+including when $\operatorname{trdeg}_{\Q} K=1$. If $\mathcal A$
+is an abelian scheme on a nonempty open $U\subseteq X$, specialization
+on $H^1(U,\mathcal A)$ at any closed point of $U$ has finite kernel.
+\end{theorem}
+
+Section~\ref{sec:abelian} proves this and identifies the specialization
+kernel on first cohomology with coefficients in the full Tate module.
+In particular a single closed point can detect all these classes
+simultaneously. For curves this answers the finitely generated
+characteristic-zero case of Sa\"idi and Tamagawa's Question~1.7
+and proves their discrete Selmer conjecture \cite{ST}.
+The question for arbitrary Hilbertian fields is outside our scope.
+
+\subsection*{Earlier results and the two roles of dimension}
+Harari and Szamuely \cite[Theorem~1.1]{HS} prove finiteness on
+curves for commutative groups defined over $k$ when $k$ is a number
+field or the curve has a $k$-point. Their Question~1.2 asks for
+finiteness for arbitrary groups of multiplicative type over $K$.
+Their Example~4.6 gives an infinite kernel for a single test.
+Our examples pass all tests simultaneously. In higher dimension
+Rapinchuk and Rapinchuk \cite{Base} treat tori defined over $k$,
+and Rapinchuk and Roy \cite{Roy} treat groups of multiplicative
+type defined over $k$, under the same alternatives on the constants
+or rational points. The arithmetic divisorial sets and the
+hypothesis of type (F) on the base in \cite{RR} are different from
+our setting.
+
+For $\dim X\ge2$ we show that a general hyperplane section already detects
+integral torus classes up to a finite kernel. We use a splitting
+cover and the Picard groups of all its intermediate covers.
+The connectedness needed here is a special case of Landesman's
+Lefschetz theorem \cite{Landesman}. We give a direct argument for
+the fixed cover.
+For a curve over a field of positive transcendence degree we spread
+the curve to a surface. The new vertical valuations are absent
+from $\lambda_{X,G}$. We test their valuation classes by lifting
+closed points of the special fibres to horizontal curves with
+prescribed decomposition group. The residue fields of the base
+curve of this surface are Hilbertian. Over a finite field a closed point can have only a cyclic
+decomposition group in an \'etale Galois cover.
+
+For abelian varieties, Sa\"idi and Tamagawa \cite{ST} prove
+finiteness at fixed exponent over curves, and finiteness for
+essentially isotrivial varieties. Our proof uses the geometric
+Brauer finiteness assertion of \cite[Theorem~1.2]{Goel}, combined
+with Qin's open restriction theorem \cite[Proposition~2.1]{Qin}.
+Descent along the constant trace bounds the exponent of the
+specialization kernel. A finite-level Kummer argument then gives
+finiteness. The norm counterexamples and the results for tori alone
+are independent of the geometric Brauer input.
+\section{Infinitely many classes on curves}\label{sec:curves}
+
+Here $k$ is a number field, $C/k$ is a smooth projective geometrically
+integral curve and $K=k(C)$. Given a finite separable extension $L/K$,
+write $T_{L/K}$ for the kernel of the norm on
+$\operatorname{Res}_{L/K}\mathbf G_m$. By Hilbert 90,
+\[
+ H^1(K,T_{L/K})=K^\times/N_{L/K}L^\times .
+\]
+After completion we use the norm of the whole product $L\otimes_K K_v$.
+In particular a norm from one factor suffices, by taking $1$ in the others.
+
+\begin{lemma}\label{norm:number}
+Let $E'/E$ be an abelian extension of number fields with group $B$
+of exponent dividing $m$. Then $(E^\times)^{m^2}\subset N_{E'/E}E'^\times$.
+\end{lemma}
+\begin{proof}
+At each place, the quotient by local norms has exponent dividing $m$
+by local reciprocity for the decomposition group
+\cite[Ch.~I, Theorem~1.1(b)]{CFT}, with the real case immediate.
+Thus $a^m$ is everywhere locally a norm for $a\in E^\times$.
+The obstruction to being a global norm lies in the knot group
+of the extension. By Tate's theorem its dual embeds in
+$H^3(B,\Z)$, which for abelian $B$ is isomorphic to
+$\operatorname{Hom}(\bigwedge^2 B,\Q/\Z)$
+\cite[Theorem~6.1 and Lemma~6.4]{FLN}.
+This group is killed by $m$, so the obstruction vanishes for $a^{m^2}$.
+\end{proof}
+
+\begin{lemma}\label{norm:local}
+Suppose $L/K$ is abelian of exponent dividing $m$. For every
+$v\in C^{(1)}$ with ramification index $e_v$ and every $a\in k^\times$,
+the element $a^{m^2 e_v}$ is a norm over $K_v$. In particular
+$a^{m^3}$ is a norm at every such $v$.
+\end{lemma}
+\begin{proof}
+Fix one place $w$ above $v$. The residue extension $E'/E$
+of $L_w/K_v$ is an abelian extension of number fields of exponent
+dividing $m$. The inertia group is cyclic since the residue
+characteristic is zero, so $e_v\mid m$. By Lemma~\ref{norm:number}
+choose a residue norm equal to $a^{m^2}$ and lift the element giving
+it to a unit $u$ of $L_w$. Modulo the maximal ideal,
+$N_{L_w/K_v}u$ is the $e_v$-th power of the residue norm:
+each residue automorphism occurs $e_v$ times. The quotient of
+$a^{m^2 e_v}$ by this norm is a principal unit of $K_v$.
+It has a $[L_w:K_v]$-th root in $K_v$ by Hensel's lemma,
+so is itself the norm of a scalar.
+\end{proof}
+
+\begin{lemma}\label{norm:vertical}
+Suppose $L$ is the function field of a geometrically integral
+cover of $C$ of degree $n$. For all but finitely many rational primes
+$p$ there is a discrete valuation $\nu_p$ of $K$ such that
+\[
+  \nu_p|_{\Q^\times}=\operatorname{ord}_p,\qquad
+  \nu_p(N_{L/K}L^\times)\subset n\Z .
+\]
+\end{lemma}
+\begin{proof}
+On removing the branch points the normalization gives a finite
+\'etale cover of degree $n$. Spread it out over a nonempty open
+of the ring of integers of $k$. Shrinking the open, both source
+and target are smooth with geometrically integral nonempty fibres,
+by openness after spreading out the geometrically integral generic
+fibres. The generic point of each target special fibre gives a DVR
+with a single prime upstairs of residue degree $n$. The valuation
+of a norm is therefore $n$ times the upstairs valuation. Outside
+the finitely many excluded rational primes and those ramified in $k$,
+choose any prime of $k$ above $p$. Smoothness makes $p$ a uniformizer
+at the corresponding generic point.
+\end{proof}
+
+\begin{proposition}\label{norm:curve}
+For each $m>1$ there exists a Galois extension $L/K$ with
+group $(\Z/m)^4$, geometrically connected over $k$, such that
+$\Sha_C(T_{L/K})$ contains $\bigoplus_{i\ge1}\Z/m$.
+\end{proposition}
+\begin{proof}
+First assume such a geometric extension has been chosen.
+For each $p$ in Lemma~\ref{norm:vertical} take the class of
+$p^{m^3}$. It belongs to $\Sha_C$ by Lemma~\ref{norm:local},
+and its $m$-th power is the norm of $p$. In any finite relation
+the valuation at $p$ gives $m^4\mid m^3 b_p$, where $b_p$ is
+the corresponding coefficient. Thus all coefficients vanish modulo
+$m$, as required.
+
+Here is a construction that works without roots of unity in $k$.
+First work over $k(t)$. Set $F=k(\zeta_m)$ with Galois group
+$\Gamma$ and cyclotomic character $\chi:\Gamma\to(\Z/m)^\times$.
+Choose four elements $a_i\in F$ with pairwise disjoint free
+$\Gamma$-orbits, for example suitable translates of a primitive
+element by constants in $k$. Over $F(t)$ adjoin
+\[
+       x_{i,\sigma}^m=t-\sigma(a_i)\qquad
+              (1\le i\le4,\ \sigma\in\Gamma).
+\]
+The simple zeros show independence modulo $m$-th powers even over
+$\bar k(t)$. By Kummer theory the group over $F(t)$ is freely
+generated as a $\Z/m$-module by the automorphisms $e_{i,\sigma}$
+multiplying just $x_{i,\sigma}$ by $\zeta_m$. The full group over
+$k(t)$ is a semidirect product, since $\tau\in\Gamma$ lifts by
+sending $x_{i,\sigma}$ to $x_{i,\tau\sigma}$ and acting on the
+coefficients. The defining equations suffice by the degree just
+computed. Conjugation sends $e_{i,\sigma}$ to
+$\chi(\tau)e_{i,\tau\sigma}$. Sending $e_{i,\sigma}$ to
+$\chi(\sigma)^{-1}$ times the $i$-th standard vector and the lifted
+$\Gamma$ to zero thus defines a quotient $(\Z/m)^4$.
+The geometric group still surjects, giving a geometrically connected
+cover of the line.
+
+Choose a nonconstant map $C\to\mathbf P^1_k$. By a projective
+linear transformation over $k$ arrange that its branch set and
+that of the constructed cover are disjoint. This avoids finitely
+many proper closed conditions. Over $\bar k$ any common subextension
+is unramified everywhere over the projective line, hence trivial by
+Riemann--Hurwitz. As the constructed extension is Galois this implies
+linear disjointness. Pullback therefore has the required group
+and geometric connectedness.
+\end{proof}
+
+\paragraph{A seven-dimensional torus over $\Q(t)$.}
+Take the square roots of $t,t-9,t-25$. The degree is eight even
+geometrically, by the three distinct simple zeros. At each finite
+branch point the two nonvanishing differences are signed squares,
+so the local degree is at most four. At infinity the three functions
+have the same square class, since their ratios are principal units.
+At these places fourth powers are norms of scalars in a field factor.
+At every other place Lemma~\ref{norm:local} gives the same result
+for fourth powers of constants. Lemma~\ref{norm:vertical} now detects
+infinitely many independent classes of order two represented by $p^4$.
+
+\paragraph{Everywhere good reduction.}
+Fix a smooth projective genus-two curve over a number field.
+After a finite extension $k$ of that field, assume the curve has a
+rational point, $\mu_m\subset k$ and all $m$-torsion on the Jacobian
+is rational. Choose divisors $D_1,D_2,D_3$ over $k$ representing
+three members of a $\Z/m$-basis of this torsion. The rational point
+ensures line bundle classes descend. Write
+$\operatorname{div}(f_i)=mD_i$ with $f_i\in k(C)^\times$.
+The $f_i$ remain independent modulo $m$-th powers over $\bar k(C)$,
+since a relation would give a principal linear combination of the
+$D_i$. Adjoining their $m$-th roots gives a geometrically connected
+$(\Z/m)^3$-cover, \'etale because all the orders are multiples of $m$.
+The norm-one torus extends over the entire curve by taking the
+relative norm kernel, which is a split torus \'etale locally.
+Use $p^{m^2}$ in the preceding argument, since $e_v=1$ everywhere
+and the degree is $m^3$.
+\section{Specialization of abelian torsors}\label{sec:abelian}
+
+Let $U$ be a smooth geometrically integral variety over a finitely
+generated extension $k$ of $\mathbf Q$, with function field $K$.
+Let $\mathcal A/U$ be an abelian scheme with generic fibre $A$.
+We use \'{e}tale cohomology.  Write $\bar U=U_{\bar k}$ and
+$G_k=\operatorname{Gal}(\bar k/k)$.
+
+\begin{theorem}\label{ab:point}
+For every closed point $c$ of $U$ the kernel of
+\[
+ H^1(U,\mathcal A)\longrightarrow H^1(k(c),\mathcal A_c)
+\]
+is finite.
+\end{theorem}
+
+We recall two extension facts used below. A rational section of an
+abelian scheme on a smooth integral base extends uniquely
+(cf.\ \cite[\S 2, p.~3]{AbTrace}). Indeed, in characteristic zero one
+can resolve the rational map by successive blowups in smooth centres,
+working locally on the base. Each exceptional projective fibre maps
+to a point since an abelian variety contains no rational curves.
+Thus the reduced image of the graph over the preceding base is proper
+and quasi-finite over that base, hence finite, and is birational to it.
+Normality gives descent at each step. The argument on a smooth source
+over the base also extends homomorphisms between generic fibres of
+abelian schemes, by applying it to a section of the pullback and
+using uniqueness for the group law. For a torsor one trivializes
+\'{e}tale locally and glues by uniqueness. In particular
+$\mathcal A(U)=A(K)$ and $H^1(U,\mathcal A)$ injects into $H^1(K,A)$,
+so is torsion. These facts apply over $\bar k$ as well.
+
+\begin{lemma}\label{ab:geom}
+The group $H^1(\bar U,\mathcal A)^{G_k}$ is finite.
+\end{lemma}
+\begin{proof}
+For this lemma we may shrink $U$ to a nonempty open on which
+$\mathcal A$ is projective, by generic injectivity over $\bar k$.
+Put $Y=\mathcal A^\vee$. It is smooth and geometrically integral
+over $k$. A smooth projective variety birational to $Y$ exists by
+resolution in characteristic zero. Apply \cite[Theorem~1.2]{Goel}
+to this variety and \cite[Proposition~2.1]{Qin} to a common dense
+open in both varieties. This gives
+\[
+ \operatorname{Br}(Y_{\bar k})^{G_k}\ \text{finite}.
+\]
+
+For $f:Y_{\bar k}\to\bar U$ put
+$\mathcal P=R^1f_*\mathbf G_m$, the relative Picard sheaf.
+We use the normalized lift of \cite[\S 4]{GoelPos}.
+Since $f_*\mathbf G_m=\mathbf G_m$ and $f$ has the zero section $e$,
+pullback is split injective on cohomology of $\mathbf G_m$.
+Consequently all differentials into the bottom row of Leray vanish.
+The term $H^1(\bar U,\mathcal P)$ survives and is the quotient of
+the first filtration step in $H^2(Y_{\bar k},\mathbf G_m)$ by
+$f^*H^2(\bar U,\mathbf G_m)$. Replacing a lift $b$ by
+$b-f^*e^*b$ embeds this quotient $G_k$-equivariantly in
+$H^2(Y_{\bar k},\mathbf G_m)$.
+
+Biduality identifies $\mathcal A_{\bar U}$ with the subsheaf
+of fibrewise algebraically trivial classes in $\mathcal P$.
+The map $1-[-1]^*$ on $\mathcal P$ lands in this subsheaf and
+restricts to multiplication by two there. In fact on each geometric
+fibre inversion acts by $-1$ on $\operatorname{Pic}^0$ and trivially
+on its quotient in the Picard group. The latter follows, for instance,
+by sending a line bundle $L$ to the homomorphism
+$x\mapsto t_x^*L\otimes L^{-1}$, where $t_x$ is translation.
+Inversion acts on both source and target by $-1$
+\cite[\S\S 9--10, 20]{AbMilne}.
+Therefore the map from $H^1(\bar U,\mathcal A)$ into
+$H^1(\bar U,\mathcal P)$ has kernel killed by two.
+This kernel is finite by Kummer and finiteness of
+$H^1(\bar U,\mathcal A[2])$ for the finite \'{e}tale sheaf
+$\mathcal A[2]$. The image under the normalized lift is torsion,
+hence lies in the Brauer group. Taking invariants proves the lemma.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{ab:point}]
+We first bound the exponent of the kernel. Put
+$M=\mathcal A(\bar U)=A(\bar k(U))$ and let
+$\tau:B_K\to A$ be the $K/k$-trace. Since $K/k$ is regular and
+the characteristic is zero, $\tau$ is injective and the trace
+commutes with extension of constants to $\bar k$. Lang--N\'eron
+over $\bar k$ gives an exact sequence of discrete $G_k$-modules
+\[
+ 0\longrightarrow B(\bar k)\xrightarrow{\tau}M
+ \longrightarrow L\longrightarrow 0,\qquad
+ L\ \text{finitely generated}
+\]
+by \cite[Theorems~2.1, 6.8 and 6.12]{AbTrace}.
+To see that $H^1(k,L)$ has bounded exponent, pass to a finite Galois
+extension trivializing the action. Continuous homomorphisms into $L$
+have image in its finite torsion subgroup. Apply corestriction.
+
+By Lemma~\ref{ab:geom} and Hochschild--Serre a fixed positive
+multiple of every class in $H^1(U,\mathcal A)$ comes from $H^1(k,M)$.
+By the exponent bound a further fixed multiple comes from
+$H^1(k,B)$. By Poincar\'e reducibility \cite[Proposition~12.1]{AbMilne}
+there is a homomorphism $h:A\to B_K$ with $h\tau=[r]$ for some
+$r>0$. Both maps extend over $U$ and their composite remains $[r]$.
+If the original class specializes to zero at $c$, so does the image
+of the resulting $b\in H^1(k,B)$. This specialization is
+$\tau_{c,*}\operatorname{res}_{k(c)/k}b$, by functoriality.
+Applying $h_c$ and corestriction gives $r[k(c):k]b=0$.
+Thus a common positive integer $n$ kills the kernel.
+
+To pass to finiteness set $F=\mathcal A[n]$. The kernel of
+$H^1(U,F)\to H^1(k(c),F_c)$ is finite. Indeed $H^1(\bar U,F)$
+is finite, so by Hochschild--Serre it suffices to treat classes
+inflated from $H^1(k,F(\bar U))$. Over a finite Galois extension
+$k'/k$ containing $k(c)$ and trivializing both coefficient groups,
+evaluation at a chosen geometric point over $c$ is injective on
+coefficients since $\bar U$ is connected. It remains injective on
+continuous homomorphisms from $G_{k'}$. Thus the classes in question
+that specialize to zero come from the finite group
+$H^1(\operatorname{Gal}(k'/k),F(\bar U))$.
+Finally, each element of the original kernel has a Kummer lift to
+$H^1(U,F)$ specializing into $\mathcal A_c(k(c))/n$, a finite group
+by Mordell--Weil. There are only finitely many such lifts.
+\end{proof}
+
+\begin{lemma}\label{ab:extend}
+A class in $H^1(K,A)$ integral over the completed local rings
+at all prime divisors of $U$ extends uniquely to $H^1(U,\mathcal A)$.
+If the class vanishes over $K_v$ for one such divisor $v$, its
+extension restricts to zero on the smooth locus of that divisor.
+\end{lemma}
+\begin{proof}
+Let $n$ kill the class and lift it to $H^1(K,A[n])$. For a completed
+local ring $R$ as in the statement, an integral representative is killed
+by $n$ by the valuative criterion applied to the corresponding proper
+torsor. Thus it lifts over $R$. The difference over $K_v$ between
+the two lifts is Kummer from $A(K_v)/n=\mathcal A(R)/n$,
+so the chosen global lift is unramified at $v$.
+The normalization in the finite \'{e}tale torsor is finite by
+excellence and \'{e}tale in codimension one, as may be checked after
+completion. Purity of the branch locus \cite[Tag 0BMB]{AbStacks}
+makes it \'{e}tale everywhere. The action and torsor isomorphism
+extend by normality. Its image gives the asserted extension, unique
+by generic injectivity. If the generic class vanishes over $K_v$,
+properness gives a section over $R$, hence over the residue field.
+The extension property on the smooth locus proves the last assertion.
+\end{proof}
+
+In particular, when $\dim U>0$, imposing integrality at every
+prime divisor and triviality at one fixed prime divisor of $U$
+leaves only finitely many classes. Indeed, apply
+Theorem~\ref{ab:point} at a closed point of its smooth locus.
+For an arbitrary abelian variety over $K=k(X)$ we may choose a
+nonempty good open $U\subset X$ before making these tests. This proves
+finiteness with local triviality at all prime divisors of $X$,
+with no restriction on reduction outside $U$.
+
+\begin{corollary}\label{ab:tate}
+For every closed point $c$ and every nonempty set of primes $\Sigma$,
+the kernel of
+\[
+ H^1(\pi_1(U),T^\Sigma A)\longrightarrow
+ H^1(G_{k(c)},T^\Sigma\mathcal A_c)
+\]
+is the $\Sigma$-completion of
+$\ker(A(K)\to\mathcal A_c(k(c)))$. Here $T^\Sigma$ denotes
+the product of the corresponding Tate modules and group cohomology
+is continuous. A Zariski dense set of closed points gives injectivity
+simultaneously for all $\Sigma$.
+\end{corollary}
+\begin{proof}
+Taking inverse limits in Kummer gives
+\[
+ 0\to A(K)^{\wedge,\Sigma}\to H^1(\pi_1(U),T^\Sigma A)
+ \to T^\Sigma H^1(U,\mathcal A)\to0 .
+\]
+Indeed $H^1$ of each finite locally constant coefficient sheaf agrees
+with fundamental group cohomology, the groups of invariant torsion
+points at each finite level are finite, and the left Kummer terms
+have surjective transition maps. Compare with the sequence at $c$.
+The map of right terms is injective by Theorem~\ref{ab:point}.
+Both groups of points are finitely generated, so completion preserves
+the kernel on the left.
+
+For the density assertion choose a prime $\ell$ not dividing the order
+of the torsion in $A(K)$. Retain the finite quotient of $\pi_1(U)$
+acting on $\mathcal A[\ell]$ and on the $\ell$-division torsors of
+a finite set of generators. A Zariski dense set of closed points
+has full image in this quotient by Hilbert irreducibility.
+Indeed, on any nonempty affine open use a generically \'{e}tale Noether normalization,
+shrink to a finite \'{e}tale map and specialize the composite connected
+cover to a connected fibre over a $k$-point of the target.
+For each such $c$, the group $\mathcal A_c(k(c))[\ell]$ vanishes
+and specialization on $A(K)/\ell$ is injective by Kummer and
+inflation from the finite quotient. An element of the Mordell--Weil
+kernel therefore divides repeatedly by $\ell$ inside the kernel.
+It must be torsion, and torsion specializes injectively since
+$\mathcal A[m]$ is finite \'{e}tale for every $m>0$.
+\end{proof}
+
+For curves, Corollary~\ref{ab:tate} answers the part of
+\cite[Question~1.7]{ST} concerning \cite[Proposition~1.2]{ST}
+in characteristic zero, including the full Tate module.
+Moreover the finiteness just proved gives
+$T_\ell\Sha_U(A)=0$ for every prime $\ell$, where $\Sha_U(A)$
+uses the completions at all closed points of $U$.
+By \cite[Proposition~3.7]{ST} this proves their discrete Selmer
+conjecture \cite[Conjecture~3.8]{ST} in this setting. In particular
+the full Selmer classes whose local specializations all come from
+actual residue-field points are exactly the Kummer classes of $A(K)$.
+\section{Specialization at a divisor and the role of the constant field}
+\label{hi:section}
+
+
+Let $U$ be a smooth geometrically integral quasi-projective variety of
+positive dimension over a finitely generated extension $k$ of $\Q$,
+with function field $K$. For $v\in U^{(1)}$ write $R_v$ for the
+completed local ring, with fraction field $K_v$ and residue field $k(v)$.
+For a smooth group over $U$, call a class over $K$ \emph{integral on
+$U$} if at each such $v$ its image comes from $H^1(R_v,-)$.
+We use the same letter for a group scheme and its generic fibre.
+For a torus $T$ we write $I_U(T)$ for this subgroup of $H^1(K,T)$.
+
+\subsection{Tori and the divisor modules of a splitting cover}
+
+Suppose $T$ splits on a connected finite \'etale Galois cover $V/U$
+with group $F$. Write $L=k(V)$, let $l$ be the algebraic closure
+of $k$ in $L$, and write $M$ for the cocharacter lattice, with its
+$F$-action. Thus $V$ is geometrically integral over $l$. All tensors
+below are over $\Z$, with diagonal actions.
+
+\begin{lemma}\label{hi:constants}
+The natural map
+\[
+   H^1(F,M\otimes l^\times)\longrightarrow
+   H^1(F,M\otimes L^\times)=H^1(K,T)
+\]
+has finite kernel and its image has finite index in $I_U(T)$.
+\end{lemma}
+\begin{proof}
+The equality follows from Hilbert 90 and inflation--restriction.
+Write $E=\mathcal O(V)^\times$, $P$ for the principal divisors on
+$V$ and $\operatorname{Div}V$ for its group of Weil divisors.
+The group $E/l^\times$ and the Picard groups of $V$ and of every
+$V/H$ for $H\le F$ are finitely generated. Indeed these intermediate
+covers are smooth and quasi-projective. Over their respective fields
+of constants take smooth projective compactifications. Boundary
+valuations detect units modulo constants, and restriction on Picard
+groups is surjective by taking closures of divisors. On a smooth
+projective compactification, the Picard group injects into the
+geometric Picard group by Hilbert 90. Its image in the
+N\'eron--Severi group is finitely generated, and the kernel lies in
+the rational points of the Picard variety, finitely generated by
+Mordell--Weil over the field of constants.
+
+The integral subgroup is exactly the kernel of the valuation map
+\[
+ H^1(F,M\otimes L^\times)\longrightarrow
+ H^1(F,M\otimes\operatorname{Div}V).
+\]
+In fact Shapiro's lemma identifies each orbit component with
+$H^1(F_w,M)$, where $w$ is a prime above $v$ with decomposition
+group $F_w$. Cohomology here commutes with direct sums since $F$
+is finite. The corresponding map takes valuations of the local
+cocycle. The extension of completed rings is unramified, and a
+uniformizer downstairs splits the valuation sequence equivariantly.
+The unit summand in degree one describes exactly the integral
+classes by descent, since the split torus has trivial $H^1$ over
+the splitting DVR. In particular an integral class has well-defined
+reduction and $H^1(R_v,T)\to H^1(K_v,T)$ is injective.
+
+The kernel of the map on $H^1(F,-)$ from $M\otimes P$ to
+$M\otimes\operatorname{Div}V$ is a quotient of
+$(M\otimes\operatorname{Pic}V)^F$ killed by $|F|$, hence finite.
+By the sequence for principal divisors, the image of
+$H^1(F,M\otimes E)$ therefore has finite index in $I_U(T)$.
+Passing from $l^\times$ to $E$ on $H^1$ has finite kernel and
+cokernel by the same finite generation and annihilation argument
+applied to $M\otimes(E/l^\times)$.
+
+For the remaining kernel, put
+\[
+ B=\frac{(M\otimes\operatorname{Div}V)^F}
+          {\operatorname{div}((M\otimes L^\times)^F)} .
+\]
+We claim $B$ is finitely generated. For a prime $Q$ on $V$ with
+stabilizer $H$, the invariants supported on its orbit are the sums
+$\sum_{g\in F/H}g(m\otimes Q)$ with $m\in M^H$.
+The pullback of the image prime on $V/H$ is precisely $Q$, since
+the orbit under $H$ consists of this one prime and the quotient
+is \'etale. For fixed $H,m$, pulling back divisors, tensoring
+with $m$ and summing over $F/H$ gives a map to $B$ factoring
+through $\operatorname{Pic}(V/H)$. Indeed for a principal divisor
+the same sum on the defining function gives an invariant tensor.
+The finitely many subgroups and a basis of each $M^H$ suffice.
+This proves the claim. The kernel from $H^1(F,M\otimes E)$ to
+$H^1(F,M\otimes L^\times)$ identifies with the subgroup of $B$
+represented by $(M\otimes P)^F$, and is killed by $|F|$. It is
+therefore finite.
+\end{proof}
+
+\begin{proposition}\label{hi:special}
+Suppose $\dim U\ge2$. For a general hyperplane section $D$ in
+a fixed quasi-projective embedding, restriction to $K_D$ has
+finite fibres on the integral classes of a semiabelian scheme
+\[
+                 1\longrightarrow T\longrightarrow S
+                   \longrightarrow A\longrightarrow 1
+\]
+over $U$, where $A$ is an abelian scheme and $T$ is a torus as above.
+\end{proposition}
+\begin{proof}
+We check the choice of $D$ over $\bar k$. Take $Y$ to be
+$U_{\bar k}$ or any connected component of $V_{\bar k}$. The map
+$q:Y\to\mathbf P^N$ through $U_{\bar k}$ is quasi-finite, and
+$Y$ is integral of dimension $d=\dim U\ge2$. The inverse image
+of a general hyperplane is smooth of pure dimension $d-1$ by
+Bertini and \'etaleness. It is nonempty since a general hyperplane
+meets the image closure in dimension $d-1$ and its boundary in
+smaller dimension.
+
+Consider triples $(y_1,y_2,H)$ with $y_i\in Y$ and $H$ a hyperplane
+containing both images. Over pairs with distinct images this is a
+projective bundle of fibre dimension $N-2$, irreducible of dimension
+$2d+N-2$. The locus of equal images contributes at most $d+N-1$
+dimensions by quasi-finiteness. Thus over the generic hyperplane
+the square of the section has only one irreducible component:
+each component there has dimension $2d-2$ and its closure has
+dimension $2d+N-2$. If the geometric generic section had several
+components, pairs on the same component and pairs on distinct
+components would give two disjoint nonempty Galois-stable unions of
+components of this square, a contradiction. Smoothness now gives
+geometric integrality, which holds on an open set of hyperplanes
+by spreading out.
+
+Intersect the finitely many opens and their conjugates and take
+a $k$-rational hyperplane there. Thus $D$ is smooth and geometrically
+integral, and $W=V\times_U D$ remains geometrically integral over
+$l$. In particular $W/D$ still has group $F$ and the constants of
+$k(W)$ are exactly $l$.
+
+For $S=T$ it suffices by Lemma~\ref{hi:constants} to test cocycles
+from $M\otimes l^\times$. They are units at the unique prime over
+$D$. Local vanishing implies vanishing after reduction, which on
+these cocycles is the natural map to $H^1(F,M\otimes k(W)^\times)$,
+by descent over the unramified extension. Its kernel is finite by
+Lemma~\ref{hi:constants} applied to $W/D$.
+
+For general $S$ it suffices to consider the kernel. The images in
+$H^1(K,A)$ form a finite set by Lemma~\ref{ab:extend} and
+Theorem~\ref{ab:point}. Indeed an integral class extends
+over $U$. If trivial over $K_D$, its restriction to $D$ is
+generically trivial by properness and hence trivial by Weil extension,
+so we can use one fixed closed point of $D$.
+
+Subtract within a fibre over $H^1(K,A)$ and lift the difference to
+$b\in H^1(K,T)$. This lift is integral. At each $v$ its integral
+$S$-image maps to a generically trivial $A$-torsor over $R_v$,
+trivial by properness. Take an integral torus lift there. Any
+difference from $b_v$ comes from $A(K_v)=A(R_v)$ by the connecting
+map, so is integral as well. This argument also works over any DVR
+to which the sequence extends. At $D$, the class $b_D$ belongs to
+the connecting image of $A(K_D)$. This image is killed by $|F|$
+and is finite, since reduction on $A(R_D)$ has kernel divisible
+by $|F|$ by \'etaleness of multiplication and Hensel's lemma,
+and $A_D(k(D))$ is finitely generated. The torus case now suffices.
+\end{proof}
+
+\subsection{Curves over fields of positive transcendence degree}
+
+We will also need local values that vary with a point of a finite
+cover. This allows disconnected groups without imposing any
+additional places on $K$.
+
+\begin{proposition}\label{hi:choices}
+Assume $\operatorname{trdeg}_{\Q} K\ge2$, allowing $\dim U=1$.
+Let $S$ be a semiabelian extension of $A$ by $T$ over $U$
+as above, let $C\to U$ be finite \'etale and
+let $z\in H^1(C,S_C)$. There are only finitely many
+$a\in H^1(K,S)$ such that for every $v\in U^{(1)}$,
+\[
+              a_v=c_v^*z \quad\text{for some }c_v\in C_K(K_v).
+\]
+\end{proposition}
+\begin{proof}
+These values are integral by properness of $C/U$, with finitely
+many possibilities at each $v$. In dimension at least two use
+Proposition~\ref{hi:special}. Suppose now that $U$ is a curve.
+Its constant field has positive transcendence degree. The images
+in $H^1(K,A)$ form a finite set by extending the integral classes
+and using any one closed point as above, this time with finitely
+many possible specializations. Fix one fibre and subtract one
+representative in it. Lift each difference to $b\in H^1(K,T)$.
+As before, $b$ is integral on $U$ and its local values at each
+fixed $v$ form a finite set, since they lie over finitely many
+differences and the connecting image of $A(K_v)$ is finite.
+
+Choose a finitely generated subfield $k_0$ algebraically closed
+in $k$ with $\operatorname{trdeg}_{k_0} k=1$, by taking relative
+algebraic closure after omitting one member of a transcendence
+basis. Write $k=k_0(B)$ for a smooth geometrically integral
+curve $B$. Spread $U$ to a smooth quasi-projective surface
+$\mathcal U\to B$ with geometrically integral curve fibres,
+shrinking $B$ as necessary. Spread the whole sequence, the
+splitting cover $\mathcal V/\mathcal U$ with group $F$, the
+finite cover and its torsor $z$ at the same time. These choices
+are independent of $b$. We claim that $b$ is integral on
+$\mathcal U$. This is known at horizontal primes.
+
+Let $Y=\mathcal U_s$ be a vertical prime, $s$ a closed point of
+$B$, and let $Z$ be a component of $\mathcal V_s$ with
+stabilizer $H\le F$. Then $Z/Y$ is a connected finite \'etale
+Galois cover with group $H$. Represent $b$ by a cocycle with
+values in $M\otimes L^\times$. Near the generic point of each
+component of $\mathcal V_s$, every coordinate of every cocycle
+entry is a power of a uniformizer at $s$ times a unit, since
+$\mathcal V\to B$ is smooth. Remove from $Y$ the images of
+the exceptional closed sets on all these components at once.
+
+There is a closed point $y$ of the remaining open over which
+$Z$ has connected fibre. Indeed $k(s)$ is Hilbertian, and on
+an affine open we can compose the cover with a finite dominant
+map to the affine line and apply Hilbert irreducibility to the
+composite, avoiding its branch locus. Choose a DVR $R$ mapping
+to $\mathcal U$ with closed point $y$, residue field $k(y)$
+and uniformizer the one at $s$, whose fraction field $J$ is
+finite over $k$. To see this, take a relative \'etale coordinate
+near $y$ sending $y$ to zero. Such a function is obtained by
+lifting a local parameter of the smooth fibre at the separable
+point $y$. Its zero locus is \'etale over $B$ near $y$.
+Take $R$ to be the local ring of this locus at $y$.
+
+The generic point of $\operatorname{Spec}R$ maps to a closed
+point $v$ of $U$ with $k(v)\subset J$. The reduction of $b_v$
+in $H^1(k(v),T_v)$ becomes integral over $R$ after extension
+to $J$. Indeed its $S$-image is the difference of two evaluations
+of $z$ at $k(v)$-points of the finite cover, by reducing the
+given local identities. For this reduction, note that
+$H^1(R_v,S)\to H^1(K_v,S)$ is injective by properness for $A$,
+the torus injection and $A(R_v)=A(K_v)$.
+Both points extend over $R$ by finiteness. Apply the DVR lifting
+argument of Proposition~\ref{hi:special}.
+
+To compare the two valuations, pull the splitting cover back
+to $\widehat R$. Its generic fibre maps onto the entire fibre
+over $v$, by extension of residue fields. Each branch specializes
+over $y$, so the local expressions above show that all cocycle
+entries are units at every point over $v$ on $V$: the uniformizer
+at $s$ is invertible there. By finiteness they give a cocycle of
+units over a neighbourhood of $v$. Evaluating this cocycle on
+the generic fibre over $\widehat R$ thus gives exactly the
+reduction at $v$ extended to $\operatorname{Frac}\widehat R$.
+Take the component through the unique point of $Z$ over $y$.
+It is a connected finite \'etale cover of $\widehat R$ with
+group $H$. On restricting to $H$, the valuation of each evaluated
+entry equals its order along $Z$, since the same uniformizer is
+used. Integrality over $R$ therefore kills the valuation class
+in $H^1(H,M)$. This proves the claim by the valuation criterion
+of Lemma~\ref{hi:constants}.
+
+Apply the torus case of Proposition~\ref{hi:special} on the
+surface over $k_0$. The general section can be chosen horizontal.
+A general hyperplane over $k$ meets the generic curve, since it
+meets its projective closure and avoids its finite boundary.
+The $k_0$-rational hyperplanes are
+Zariski dense even over $k$. At a horizontal prime all nonzero base functions are
+units, so the local ring equals that at the corresponding point
+of the generic curve. Its completion therefore gives the original
+$K_v$, where $b_v$ has only finitely many possible
+values. This proves the proposition.
+\end{proof}
+
+\subsection{Groups with solvable identity component}
+
+\begin{theorem}\label{hi:solvable}
+Let $X/k$ be smooth and geometrically integral of positive
+dimension, $K=k(X)$, and $\operatorname{trdeg}_{\Q}K\ge2$.
+For every algebraic $K$-group $G$ with solvable identity
+component, the map of pointed sets
+\[
+     H^1(K,G)\longrightarrow\prod_{v\in X^{(1)}} H^1(K_v,G)
+\]
+has finite fibres.
+\end{theorem}
+\begin{proof}
+Twist by a representative of a nonempty fibre. Twisting commutes
+with localization and preserves geometric solvability of the
+identity component. It thus suffices to treat the trivial fibre.
+We may shrink $X$ to a nonempty quasi-projective open $U$
+throughout.
+
+The finite component group $C=G/G^\circ$ has trivial localization
+kernel. Indeed split a given finite torsor as a finite set over
+a finite Galois extension of $K$, spreading the extension to a
+connected finite \'etale cover of a smaller open. In dimension
+at least two take a prime preserving connectedness as in
+Proposition~\ref{hi:special}. On a curve use Hilbert irreducibility
+as above. The decomposition group is the entire Galois group, so
+a local point gives a fixed point and hence a global point.
+
+Lift now to $H^1(K,G^\circ)$. By Chevalley's theorem, dividing
+$G^\circ$ by the unipotent radical of its connected affine part
+gives an extension $S$ of an abelian variety by a torus, since
+the affine part is solvable. Conjugation acts trivially on the
+torus by connectedness, and the commutator then descends to a
+morphism from the product of two abelian varieties to the torus,
+necessarily constant. Thus $S$ is semiabelian. The map
+$H^1(K,G^\circ)\to H^1(K,S)$ is injective by twisting the
+kernel sequence, since every twist of a unipotent group in
+characteristic zero is split unipotent and has trivial $H^1$.
+
+The torsor $G\to C$ under $G^\circ$ gives by extension of
+structure group a class $z\in H^1(C,S_C)$. Spread these data
+over $U$, shrinking once more so that $C$ is finite \'etale,
+the semiabelian sequence extends, and the torus splits over a
+connected finite \'etale Galois cover. At each $v\in U^{(1)}$
+the lift is in the connecting image of $C(K_v)$ since its
+$G$-class is trivial there. Its $S$-image therefore satisfies
+Proposition~\ref{hi:choices}. This proves finiteness.
+\end{proof}
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result in this paper and assumes full responsibility for its correctness.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{AbTrace}
+B.~Conrad, \emph{Chow's $K/k$-image and $K/k$-trace, and the
+Lang--N\'eron theorem}, Enseign. Math. (2) \textbf{52} (2006),
+37--108. \href{https://virtualmath1.stanford.edu/~conrad/papers/Kktrace.pdf}{Author's version}
+
+\bibitem{AbMilne}
+J.~S.~Milne, \emph{Abelian varieties}, in Arithmetic Geometry,
+Springer, 1986, 103--150.
+\href{https://www.jmilne.org/math/xnotes/AVs.pdf}{Author's version of 2 January 2022}
+
+\bibitem{AbStacks}
+The Stacks Project Authors, \emph{The Stacks Project},
+\href{https://stacks.math.columbia.edu/tag/0BMB}{purity of branch locus, Tag 0BMB}
+\bibitem{FLN}
+C.~Frei, D.~Loughran and R.~Newton,
+\emph{The Hasse norm principle for abelian extensions},
+Amer. J. Math. \textbf{140} (2018), 1639--1685.
+\href{https://arxiv.org/abs/1508.02518}{arXiv:1508.02518}
+\bibitem{Goel}
+D.~Goel, \emph{The integral Mumford--Tate conjecture holds across all
+primes; arithmetic Brauer groups are finite}, v1, 2026,
+\url{https://doi.org/10.5281/zenodo.25458407}
+\bibitem{GoelPos}
+D.~Goel, \emph{The Birch--Swinnerton-Dyer rank conjecture holds;
+Tate--Shafarevich groups are finite across finitely generated
+positive-characteristic fields}, 2026,
+\url{https://hexagonmath.org/pdf/2612.05102v1}
+\bibitem{HS}
+D.~Harari and T.~Szamuely,
+\emph{On Tate--Shafarevich groups of one-dimensional families of
+commutative group schemes over number fields}, Math. Z. \textbf{302}
+(2022), 935--948.
+\href{https://arxiv.org/abs/2110.13127}{arXiv:2110.13127}
+\bibitem{CFT}
+J.~S.~Milne, \emph{Class field theory}, v4.03 (2020),
+\url{https://www.jmilne.org/math/CourseNotes/CFT.pdf}
+\bibitem{Qin}
+Y.~Qin, \emph{On the Brauer groups of fibrations}, Math. Z.
+\textbf{307} (2024), article 18.
+\href{https://arxiv.org/abs/2012.01324v2}{arXiv:2012.01324v2}
+\bibitem{RR}
+A.~S.~Rapinchuk and I.~A.~Rapinchuk,
+\emph{Properness of the global-to-local map for algebraic groups with
+toric connected component and other finiteness properties},
+\href{https://arxiv.org/abs/2104.14625v2}{arXiv:2104.14625v2}
+\bibitem{Base}
+A.~S.~Rapinchuk and I.~A.~Rapinchuk,
+\emph{The finiteness of the Tate--Shafarevich group over function
+fields for algebraic tori defined over the base field},
+\href{https://arxiv.org/abs/2307.01185}{arXiv:2307.01185}
+\bibitem{Roy}
+I.~A.~Rapinchuk and A.~Roy, \emph{Finiteness of the Tate--Shafarevich
+group over function fields for groups of multiplicative type},
+\href{https://arxiv.org/abs/2607.15372}{arXiv:2607.15372}
+\bibitem{ST}
+M.~Sa\"idi and A.~Tamagawa, \emph{On the arithmetic of abelian
+varieties}, J. Reine Angew. Math. \textbf{762} (2020), 1--33.
+\href{https://arxiv.org/abs/1512.00773v2}{arXiv:1512.00773v2}
+\bibitem{Landesman}
+A. Landesman,
+\emph{A Lefschetz theorem for intersections with projective varieties},
+\href{https://arxiv.org/abs/2005.10708v1}{arXiv:2005.10708v1} (2020).
+\end{thebibliography}
+\end{document}

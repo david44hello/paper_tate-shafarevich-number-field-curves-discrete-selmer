@@ -1,0 +1,31 @@
+# Tate–Shafarevich Finiteness Breaks on Number-Field Curves, Yet the Discrete Selmer Conjecture Holds
+
+**Author:** Dave Goel ([ORCID: 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))
+
+## Abstract
+
+Let $K$ be the function field of a smooth geometrically integral variety of positive dimension over a finitely generated field $k$ of characteristic zero. We use completions only at the prime divisors of this variety. We prove that the localization map on torsors has finite fibres for every algebraic group with solvable identity component if and only if the transcendence degree of $K$ over the rationals is at least two. On every curve over a number field, for each $m > 1$ we construct a norm-one torus whose Tate–Shafarevich group contains infinitely many independent classes of order $m$. This answers a question of Harari and Szamuely negatively even over $\mathbb{Q}(t)$. For abelian varieties finiteness holds in every positive dimension. In fact specialization of abelian torsors at any one closed point of a smooth base of good reduction has finite kernel. We deduce the discrete Selmer conjecture of Saïdi and Tamagawa and simultaneous specialization for the full Tate module over finitely generated fields of characteristic zero.
+
+## Publication & Chronology
+
+- **Public version:** `v1` (`December 21, 2026, 13:08 UTC`)
+- **Zenodo / DataCite DOI (`v1`):** `https://doi.org/10.5281/zenodo.25489762`
+- **Zenodo Concept DOI (latest version):** `https://doi.org/10.5281/zenodo.25489761`
+- **GitHub release (`v1`):** `https://github.com/david44hello/paper_tate-shafarevich-number-field-curves-discrete-selmer/tree/v1` (`2026-12-21, 13:06 UTC`)
+- **Cryptographic timestamp proofs:** `https://github.com/david44hello/paper_tate-shafarevich-number-field-curves-discrete-selmer/tree/main/timestamps`
+- **MSC 2020:** 11G35 (Primary); 14G25, 11E72, 14K15 (Secondary)
+
+## Formalization Status
+
+Lean formalization forthcoming.
+
+## Building the Paper
+
+```bash
+pdflatex tate_shafarevich_number_field_curves_discrete_selmer_v1.tex
+pdflatex tate_shafarevich_number_field_curves_discrete_selmer_v1.tex
+```
+
+## Rights
+
+All rights reserved.
