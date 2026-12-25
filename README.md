@@ -17,7 +17,7 @@ Let $K$ be the function field of a smooth geometrically integral variety of posi
 
 ## Formalization Status
 
-Lean 4 (`v4.35.0`) formalization of 23 checked statements (5 unconditional algebraic cores and 18 conditional algebraic, valuation-theoretic, and cohomological deductions) for version 1 of the paper, given cited external literature results and stated arithmetic-geometric input structures; see [`lean/README.md`](lean/README.md).
+Partial Lean 4 (`v4.35.0`) formalization (full main theorems forthcoming): 23 checked statements (5 unconditional algebraic cores and 18 conditional algebraic, valuation-theoretic, and cohomological deductions) for version 1 of the paper, given cited external literature results and stated arithmetic-geometric input structures; see [`lean/README.md`](lean/README.md).
 
 ## Building the Paper
 

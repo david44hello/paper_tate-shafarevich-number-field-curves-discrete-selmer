@@ -1,16 +1,4 @@
-<!-- LIVE-LINKS-START -->
-**Checked by two separate proof checkers: Lean 4 and nanoda. Statements compared with Comparator.**
-
-All main theorems of the paper have conditional algebraic, valuation-theoretic, and cohomological proofs checked in Lean, given cited theorems from the literature and the stated arithmetic-geometric input structures (listed below; no custom axioms), together with five unconditional algebraic cores.
-
-| Check | What it tells the reader | Result |
-| --- | --- | --- |
-| Lean 4 | every proof step checked by Lean's kernel | passed |
-| nanoda | an independent proof checker, run alongside Comparator | passed |
-| Comparator | the theorems that are proved are exactly the ones we state | passed |
-
-Blog & proof news: https://mathpreprints.org/u/davegoel/lean/repo/paper_tate-shafarevich-number-field-curves-discrete-selmer/
-<!-- LIVE-LINKS-END -->
+Partial formalization only (full main theorems forthcoming; scope listed below).
 
 # Tate–Shafarevich Finiteness Breaks on Number-Field Curves, Yet the Discrete Selmer Conjecture Holds: Lean 4 proofs
 
