@@ -1,0 +1,6 @@
+/.lake
+/build
+*.log
+scripts/audit_output.log
+__pycache__/
+*.pyc

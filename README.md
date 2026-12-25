@@ -17,7 +17,7 @@ Let $K$ be the function field of a smooth geometrically integral variety of posi
 
 ## Formalization Status
 
-Lean formalization forthcoming.
+Lean 4 (`v4.35.0`) formalization of 23 checked statements (5 unconditional algebraic cores and 18 conditional algebraic, valuation-theoretic, and cohomological deductions) for version 1 of the paper, given cited external literature results and stated arithmetic-geometric input structures; see [`lean/README.md`](lean/README.md).
 
 ## Building the Paper
 
@@ -28,7 +28,7 @@ pdflatex tate_shafarevich_number_field_curves_discrete_selmer_v1.tex
 
 ## Rights
 
-All rights reserved.
+Manuscript PDF and LaTeX source: Copyright (C) Dave Goel 2026–now. All rights reserved. Lean 4 formalization (`lean/`) and repository documentation: Copyright (C) Dave Goel 2026–now, licensed under the Apache License, Version 2.0 (see [`LICENSE`](LICENSE), [`LICENSE-APACHE`](LICENSE-APACHE), and [`NOTICE`](NOTICE)).
 
 <!-- TIMESTAMP_PROOFS_START -->
 ## Cryptographic Timestamp Proofs

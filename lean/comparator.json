@@ -1,0 +1,36 @@
+{
+  "challenge_module": "RegistryChallenge",
+  "solution_module": "RegistrySolution",
+  "definition_names": [],
+  "theorem_names": [
+    "DiscreteSelmer.Paper.theorem_1_1_main",
+    "DiscreteSelmer.Paper.theorem_1_2_mainab",
+    "DiscreteSelmer.Paper.lemma_2_1_norm_number",
+    "DiscreteSelmer.Paper.hensel_principal_unit_root",
+    "DiscreteSelmer.Paper.lemma_2_2_norm_local",
+    "DiscreteSelmer.Paper.lemma_2_3_norm_vertical",
+    "DiscreteSelmer.Paper.prop_2_4_kummer_quotient_surjective",
+    "DiscreteSelmer.Paper.prop_2_4_linear_factors_indep",
+    "DiscreteSelmer.Paper.prop_2_4_norm_curve",
+    "DiscreteSelmer.Paper.example_2_q_t_branch_square_classes",
+    "DiscreteSelmer.Paper.example_2_q_t_seven_dim_torus",
+    "DiscreteSelmer.Paper.example_2_everywhere_good_reduction",
+    "DiscreteSelmer.Paper.lemma_3_2_ab_geom",
+    "DiscreteSelmer.Paper.theorem_3_1_ab_point",
+    "DiscreteSelmer.Paper.lemma_3_3_ab_extend",
+    "DiscreteSelmer.Paper.corollary_3_4_ab_tate_kernel",
+    "DiscreteSelmer.Paper.corollary_3_4_ab_tate_injective",
+    "DiscreteSelmer.Paper.discrete_selmer_conjecture",
+    "DiscreteSelmer.Paper.lemma_4_1_hi_constants",
+    "DiscreteSelmer.Paper.prop_4_2_incidence_dimension_and_pairing",
+    "DiscreteSelmer.Paper.prop_4_2_hi_special",
+    "DiscreteSelmer.Paper.prop_4_3_hi_choices",
+    "DiscreteSelmer.Paper.theorem_4_4_hi_solvable"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

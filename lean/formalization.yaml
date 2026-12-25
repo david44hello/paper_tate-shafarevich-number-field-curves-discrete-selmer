@@ -1,0 +1,329 @@
+version: v0.4
+project:
+  name: >-
+    Tate-Shafarevich Finiteness Breaks on Number-Field Curves, Yet the Discrete Selmer Conjecture Holds (conditional Lean 4 formalization)
+  description: >-
+    Lean 4 formalization of 23 checked statements (5 unconditional algebraic cores and 18 conditional
+    algebraic, valuation-theoretic, and cohomological deductions) for all 14 numbered results (Theorems
+    1.1, 1.2, 3.1, 4.4; Propositions 2.4, 4.2, 4.3; Lemmas 2.1, 2.2, 2.3, 3.2, 3.3, 4.1; Corollary 3.4),
+    the Section 2 torus examples, and the discrete Selmer conjecture ([ST] Conjecture 3.8) from version 1
+    of "Tate-Shafarevich Finiteness Breaks on Number-Field Curves, Yet the Discrete Selmer Conjecture
+    Holds". Every proof in the solution library (DiscreteSelmer / RegistrySolution) uses only Lean's three
+    standard axioms (propext, Classical.choice, Quot.sound) with no custom axioms. Cited literature
+    theorems and arithmetic-geometric setups not formalized in Mathlib (spreading out, Kummer radical
+    existence, Riemann-Hurwitz pullback, Bertini, Hilbert irreducibility, Chevalley's theorem, and
+    scheme/variety realization, documented in fidelity.divergences and WHAT_TO_READ.md) enter as explicit
+    typed input structures defined inside RegistryChallenge.lean and DiscreteSelmer/Defs/Core.lean; 21 of
+    the 26 input structures have kernel-verified consistency witnesses in
+    DiscreteSelmer/Witnesses/Consistency.lean.
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math.NT, math.AG]
+  msc2020: [11G35, 14G25, "11E72", 14K15]
+sources:
+- title: "Tate-Shafarevich Finiteness Breaks on Number-Field Curves, Yet the Discrete Selmer Conjecture Holds"
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25489762
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25489762
+  relationship: formalizes
+  note: >-
+    Preprint, version 1 (10.5281/zenodo.25489762; concept DOI 10.5281/zenodo.25489761). All theorem,
+    proposition, lemma, and corollary numbers match version 1 of the paper.
+- title: "The integral Mumford-Tate conjecture holds across all primes; arithmetic Brauer groups are finite"
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25458407
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25458407
+  relationship: background
+  note: >-
+    Cited Theorem 1.2 (geometric Brauer finiteness), passed as a typed theorem input in AbelianGeomBrauerData.
+- title: "The Birch-Swinnerton-Dyer rank conjecture holds; Tate-Shafarevich groups are finite across finitely generated positive-characteristic fields"
+  authors: [Dave Goel]
+  id: "https://hexagonmath.org/pdf/2612.05102v1"
+  type: paper
+  location: https://hexagonmath.org/pdf/2612.05102v1
+  relationship: background
+  note: >-
+    Cited Section 4 (normalized Leray lift), passed as a typed theorem input in AbelianGeomBrauerData.
+- title: "On the Brauer groups of fibrations"
+  authors: [Y. Qin]
+  id: arXiv:2012.01324v2
+  type: paper
+  location: https://arxiv.org/abs/2012.01324v2
+  relationship: background
+  note: >-
+    Cited Proposition 2.1 (open restriction on Brauer groups), combined with [Goel] Theorem 1.2 in
+    AbelianGeomBrauerData.
+- title: "The Hasse norm principle for abelian extensions"
+  authors: [C. Frei, D. Loughran, R. Newton]
+  id: arXiv:1508.02518
+  type: paper
+  location: https://arxiv.org/abs/1508.02518
+  relationship: background
+  note: >-
+    Cited Theorem 6.1 and Lemma 6.4 (Tate's knot group dual embedding into Hom(wedge^2 B, Q/Z)),
+    passed as a typed theorem input in NumberFieldNormInputs.
+- title: "Class field theory"
+  authors: [J. S. Milne]
+  id: "https://www.jmilne.org/math/CourseNotes/CFT.pdf"
+  type: book
+  location: https://www.jmilne.org/math/CourseNotes/CFT.pdf
+  relationship: background
+  note: >-
+    Cited Chapter I, Theorem 1.1(b) (local reciprocity), passed as a typed theorem input in
+    NumberFieldNormInputs.
+- title: "Chow's K/k-image and K/k-trace, and the Lang-Neron theorem"
+  authors: [B. Conrad]
+  id: "https://virtualmath1.stanford.edu/~conrad/papers/Kktrace.pdf"
+  type: paper
+  location: https://virtualmath1.stanford.edu/~conrad/papers/Kktrace.pdf
+  relationship: background
+  note: >-
+    Cited Section 2 and Theorems 2.1, 6.8, and 6.12 (Weil extension on smooth bases, Chow K/k-trace,
+    and Lang-Neron / Mordell-Weil over finitely generated fields), passed as typed theorem inputs in
+    AbelianPointSpecData, AbelianExtendData, and TateSpecializationData.
+- title: "Abelian varieties"
+  authors: [J. S. Milne]
+  id: "https://www.jmilne.org/math/xnotes/AVs.pdf"
+  type: book
+  location: https://www.jmilne.org/math/xnotes/AVs.pdf
+  relationship: background
+  note: >-
+    Cited Sections 9-10, 20 and Proposition 12.1 (biduality, inversion on Pic/Pic^0, Poincare reducibility),
+    passed as typed theorem inputs in AbelianGeomBrauerData and AbelianPointSpecData.
+- title: "The Stacks Project, Tag 0BMB (purity of branch locus) and Tag 0G4G (Bertini)"
+  authors: [The Stacks Project Authors]
+  id: "https://stacks.math.columbia.edu/tag/0BMB"
+  type: book
+  location: https://stacks.math.columbia.edu/tag/0BMB
+  relationship: background
+  note: >-
+    Cited Tag 0BMB (purity of branch locus) and supplemental reference Tag 0G4G (Bertini hyperplane
+    sections), passed as typed inputs in AbelianExtendData and SemiabelianGeneralHyperplaneData.
+- title: "On the arithmetic of abelian varieties"
+  authors: [M. Saidi, A. Tamagawa]
+  id: arXiv:1512.00773v2
+  type: paper
+  location: https://arxiv.org/abs/1512.00773v2
+  relationship: background
+  note: >-
+    Cited Proposition 3.7 (reduction of Conjecture 3.8 to T_ell Sha_U(A) = 0), passed as a typed theorem
+    input in DiscreteSelmerData.
+- title: "Topics in Galois Theory"
+  authors: [J.-P. Serre]
+  id: "isbn:9781568814124"
+  type: book
+  relationship: background
+  note: >-
+    Classical Hilbert irreducibility theorem over finitely generated fields of characteristic zero (§3.4),
+    passed as typed inputs in TateHilbertDensityData, FiniteChoicesData, and FiniteComponentShaInput.
+- title: "A modern proof of Chevalley's theorem on algebraic groups"
+  authors: [B. Conrad]
+  id: "https://math.stanford.edu/~conrad/papers/chevalley.pdf"
+  type: paper
+  location: https://math.stanford.edu/~conrad/papers/chevalley.pdf
+  relationship: background
+  note: >-
+    Classical Chevalley structure theorem for connected algebraic groups over characteristic-zero fields,
+    passed as a typed input in SolvableGroupData.
+- title: "Elements de geometrie algebrique (EGA IV, 3e partie)"
+  authors: [A. Grothendieck]
+  id: 10.1007/BF02684343
+  type: paper
+  location: https://doi.org/10.1007/BF02684343
+  relationship: background
+  note: >-
+    Classical spreading out of smooth morphisms of finite presentation (§§8.8-8.10 / Thm. 8.10.5), passed
+    as typed inputs in VerticalSpreadingData (DVR pair (Rp, Sp)) and FiniteChoicesData (curve-to-surface
+    spreading).
+coverage:
+  scope: >-
+    23 compared Lean 4 statements (5 unconditional algebraic cores and 18 conditional algebraic,
+    valuation-theoretic, and cohomological deductions) covering all 14 numbered results (Theorems 1.1,
+    1.2, 3.1, 4.4; Propositions 2.4, 4.2, 4.3; Lemmas 2.1, 2.2, 2.3, 3.2, 3.3, 4.1; Corollary 3.4), the
+    Section 2 torus examples, and the discrete Selmer conjecture. Zero-sorry and standard-axiom counts
+    apply to the proved library (DiscreteSelmer / RegistrySolution), which proves every open statement in
+    RegistryChallenge.lean as verified by Lean's kernel, nanoda, and lake comparator. Cited external
+    theorems and arithmetic-geometric setups not formalized in Mathlib enter as explicit typed input
+    structures defined inside RegistryChallenge.lean and DiscreteSelmer/Defs/Core.lean.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    models: []
+    tool_setup: "Written with the help of AI."
+fidelity:
+  divergences: >-
+    This package formalizes 5 unconditional algebraic cores and 18 conditional algebraic,
+    valuation-theoretic, and cohomological deductions for version 1 of the paper rather than constructing
+    schemes, varieties, or algebraic groups in Mathlib; cited external theorems and arithmetic-geometric
+    setups enter as explicit typed input structures in RegistryChallenge.lean and
+    DiscreteSelmer/Defs/Core.lean. Mechanical checks (Lean 4 kernel, nanoda, and Comparator) verify that
+    the solution proves the exact 23 declarations in RegistryChallenge.lean from standard axioms;
+    mathematical alignment with the paper depends on the following explicit scope boundaries:
+    (1) Lemma 2.1 takes knot-group finiteness (knot_finite) alongside [CFT] and [FLN]; Lemma 2.2 takes
+    a supplied positive integer e_v modeling the ramification index, supplied automorphism inertiaGen
+    of order e_v (deriving e_v | m), and unit-norm reduction with exponent e_v (without IsFractionRing
+    Ow Lw); Lemma 2.3 takes the supplied spreading-out DVR pair (Rp, Sp) in VerticalSpreadingData and
+    proves in Lean dvrVal, surjectivity, ultrametricity, restriction to padicValRat p, and
+    n | nu_p(N_{L/K} x) (by writing x = u p^k in the upstairs DVR and computing nu_p(N_{L/K} x) = [L:K] * k);
+    (2) Proposition 2.4 proves in Lean existence of four disjoint free Gal(F/k)-orbits, mod-m
+    linear-factor independence in RatFunc F, Kummer quotient surjectivity, construction of
+    L_0 = fixedField(ker phi), and base-field regularity IsRegularOverBase k L_0, taking Kummer
+    radical extension existence over k(t), regular over F = k(zeta_m), with compatible constant
+    embeddings and Galois action (kummerOverLine), and Riemann-Hurwitz pullback restricted to regular
+    input covers (pullbackCover) as typed inputs in NumberFieldCurveData (geometric connectedness of
+    the returned L over k is not asserted in the conclusion); Example 1 (QSevenDimTorusData)
+    specifies L = Q(t)(r_0, r_1, r_2) (r_0^2 = t, r_1^2 = t - 9, r_2^2 = t - 25) and proves
+    [L : Q(t)] = 8 from the radical presentation and local degree d | 4 for supplied branch factors of
+    the four indicated kinds via Hensel's lemma given BranchLocalDVRData; Example 2
+    (EverywhereGoodReductionData m) specifies m-th root generators r i ^ m = f i generating L and proves
+    mod-m radical independence of f_i in K^x/(K^x)^m and m | ordAt v (div f_i), while kummerDeg,
+    unram_of_dvd_ord, and constructing concrete genus-2 curves and good-reduction torus models remain
+    external;
+    (3) Lemma 3.2 uses the full geometric Kummer map kummer2 : H^1(U'_bar, A[2]) -> H^1(U'_bar, A)
+    before intersecting with G_k-invariants via invariantsIncl to deduce finiteness of H^1(U_bar, A)^{G_k}
+    from geometric Brauer finiteness; Lemma 3.3 proves both extension and smooth-locus vanishing from
+    finite-level Kummer lifting, properness (intToLoc_inj, proper_kummer_diff), purity of branch locus
+    (purity_extend), and Weil generic injectivity (smoothToGeneric_inj); Theorem 1.2 proves finiteness of
+    Sha_U(A) on an abstract open/divisor interface (externally implying Sha_X(A) finite via
+    Sha_X(A) <= Sha_U(A)); Corollary 3.4 Part 1 uses compatible Kummer maps with left injectivity and
+    middle exactness (not terminal surjectivity) to prove an additive-group isomorphism between the
+    inverse-limit specialization kernel and SigmaCompletion (continuous pi_1-cohomology identification is
+    external), and Part 2 (TateHilbertDensityData) chooses a prime ell coprime to a torsion annihilator
+    of A(K) and derives simultaneous injectivity across all nonempty prime sets from abstract
+    point-selection and mod-ell Kummer factorization inputs (hilbert_irred_point; Zariski-density
+    geometric interpretation is external); discrete_selmer_conjecture proves T_ell Sha_U(A) = 0 from
+    Theorem 1.2 and applies [ST] Proposition 3.7 (st_prop_3_7) on abstractly supplied groups;
+    (4) Lemma 4.1 models M otimes Div(V) as VPrimes ->_0 M, proves orbit-sum finite generation of B from
+    intermediate Picard data (pullback_single, principalLift_H), proves H^1(R_v, T) -> H^1(K_v, T)
+    injective from the supplied equivariantly split valuation sequence, and proves the Shapiro kernel
+    criterion for I_U(T); Proposition 4.2 (SemiabelianGeneralHyperplaneData) shares a single ambient
+    H1_K_S and integralS with one-directional transfer ambientIntegral into each H in generalHyperplanes,
+    derives |F|-annihilation on connect_AD from card_nsmul_eq_zero_groupH1, proves the constants-reduction
+    comparison, and proves finite fibres on integralS (taking Bertini hyperplane nonemptiness and nested
+    proper_connect_int as typed inputs); Proposition 4.3 (FiniteChoicesData) proves horizontal torus
+    integrality from horizontal S-integrality via semiabelian_lift_integral_at and vertical local
+    integrality from VerticalDVRTestData via DVR torus lifting (taking curve-to-surface spreading,
+    evaluated cocycle with entrywise valuation comparison cocycle_unif_split, integral S-image
+    S_img_integral_R over R, trivial A-image, and DVR lifting hypotheses as typed inputs); Theorem 4.4
+    proves decompSubgroup = top from fibre_transitive, proves Function.Injective G0_to_S from the
+    supplied twisted Chevalley exact sequence H^1(K, U_beta) -> H^1(K, G^0_beta) -> H^1(K, S_beta) with
+    trivial U_twist beta, and proves c_v^* z local evaluation from local exactness and supplied
+    pushforward compatibility hpush_z; Theorem 1.1 proves (i) <-> (ii) <-> (iii) and proves
+    Sha_C(T) ->* Sha_X(T) injective by restricting the ambient MulEquiv on NormQuotient C.K L along
+    placeEmbed for the specific pullback (L, placeData) returned by C.pullbackCover from the regular
+    input cover L_0 / k(t) on abstract MainVarietyContext (geometric connectedness of the resulting L
+    over k and concrete realization for varieties and algebraic groups remain external).
+    (5) DiscreteSelmer/Witnesses/Consistency.lean provides kernel-verified witnesses for 21 of the 26
+    input structures declared in DiscreteSelmer/Defs/Core.lean (including LocalCurvePlaceData,
+    VerticalSpreadingData Q Q, AbelianPlaceFactor, TateHilbertDensityData,
+    SemiabelianGeneralHyperplaneData, VerticalDVRTestData, FiniteComponentShaInput, and
+    AbelianPointSpecData with all group carriers nontrivial); the five unwitnessed Section 2 structures
+    (CurvePullbackData, NumberFieldCurveData, BranchLocalDVRData, QSevenDimTorusData,
+    EverywhereGoodReductionData) and the low-transcendence-degree branch of MainVarietyContext are not
+    witnessed in Consistency.lean.
+review:
+  status: agent-reviewed
+  reviewers: []
+  notes: "The statements were compared with version 1 of the paper, and the proofs were checked with Lean's kernel, nanoda, and lake comparator."
+alignment:
+  namespace: DiscreteSelmer.Paper
+  statements:
+  - source: "Theorem 1.1 (main), Section 1. Equivalence (i) trdeg_Q K >= 2 iff (ii) finite localization fibres for solvable G^circ iff (iii) finite Sha_X(T) for abelian norm-one tori, plus DirectSum N (ZMod m) ->+ Additive (Sha_X(T)) injective for all m > 1 when (i) fails (restricting ambient MulEquiv along placeEmbed for C.pullbackCover on MainVarietyContext)."
+    lean: DiscreteSelmer.Paper.theorem_1_1_main
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1.2 (mainab), Section 1. Finiteness of Sha_U(A) on an abstract open/divisor interface (externally implying Sha_X(A) finite) and finiteness of specialization kernel on H^1(U, A)."
+    lean: DiscreteSelmer.Paper.theorem_1_2_mainab
+    module: RegistryChallenge
+    status: proved
+  - source: "Lemma 2.1 (norm:number), Section 2. (E^x)^(m^2) subset N_{E'/E}(E'^x) for abelian number-field extension of exponent dividing m."
+    lean: DiscreteSelmer.Paper.lemma_2_1_norm_number
+    module: RegistryChallenge
+    status: proved
+  - source: "Hensel's lemma for d-th roots of principal units in complete DVRs of residue characteristic zero (unconditional core used in Lemma 2.2 and Section 2 Example 1)."
+    lean: DiscreteSelmer.Paper.hensel_principal_unit_root
+    module: RegistryChallenge
+    status: proved
+  - source: "Lemma 2.2 (norm:local), Section 2. a^(m^2 e_v) and a^(m^3) are local norms over K_v for a in R_v^x."
+    lean: DiscreteSelmer.Paper.lemma_2_2_norm_local
+    module: RegistryChallenge
+    status: proved
+  - source: "Lemma 2.3 (norm:vertical), Section 2. Construction of vertical discrete valuation nu_p from spreading-out DVR pair (Rp, Sp), proving surjectivity, ultrametricity, nu_p|_{Q^x} = padicValRat p, and n | nu_p(N_{L/K}(x))."
+    lean: DiscreteSelmer.Paper.lemma_2_3_norm_vertical
+    module: RegistryChallenge
+    status: proved
+  - source: "Proposition 2.4 core (a), Section 2 (unconditional). Surjectivity of Kummer semidirect quotient on the geometric subgroup."
+    lean: DiscreteSelmer.Paper.prop_2_4_kummer_quotient_surjective
+    module: RegistryChallenge
+    status: proved
+  - source: "Proposition 2.4 core (b), Section 2 (unconditional). Z/m-linear independence of X - c_i modulo m-th powers in (RatFunc Omega)^x."
+    lean: DiscreteSelmer.Paper.prop_2_4_linear_factors_indep
+    module: RegistryChallenge
+    status: proved
+  - source: "Proposition 2.4 (norm:curve), Section 2. Existence of 4 disjoint free orbits, regular fixedField (Z/m)^4-Galois quotient (IsRegularOverBase k L_0), and injective DirectSum N (ZMod m) ->+ Additive (shaSubgroup) for all m > 1 given NumberFieldCurveData."
+    lean: DiscreteSelmer.Paper.prop_2_4_norm_curve
+    module: RegistryChallenge
+    status: proved
+  - source: "Section 2 Example 1(a) (unconditional). Mod-square independence of t, t - 9, t - 25 in RatFunc and rational branch-point square identities."
+    lean: DiscreteSelmer.Paper.example_2_q_t_branch_square_classes
+    module: RegistryChallenge
+    status: proved
+  - source: "Section 2 Example 1(b). Degree-8 proof from the radical presentation for L = Q(t)(sqrt(t), sqrt(t-9), sqrt(t-25)), local degree d | 4 for supplied branch factors via Hensel, and injective DirectSum N (ZMod 2) ->+ Additive (shaSubgroup) given QSevenDimTorusData."
+    lean: DiscreteSelmer.Paper.example_2_q_t_seven_dim_torus
+    module: RegistryChallenge
+    status: proved
+  - source: "Section 2 Example 2. Radical generators r i ^ m = f i, mod-m radical independence, and injective DirectSum N (ZMod m) ->+ Additive (shaSubgroup) given EverywhereGoodReductionData m."
+    lean: DiscreteSelmer.Paper.example_2_everywhere_good_reduction
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3.1 (ab:point), Section 3. Finiteness of ker(H^1(U, A) -> H^1(k(c), A_c)) at any closed point c of U."
+    lean: DiscreteSelmer.Paper.theorem_3_1_ab_point
+    module: RegistryChallenge
+    status: proved
+  - source: "Lemma 3.2 (ab:geom), Section 3. Finiteness of H^1(U_bar, A)^{G_k} via full geometric Kummer map H^1(U'_bar, A[2]) -> H^1(U'_bar, A)."
+    lean: DiscreteSelmer.Paper.lemma_3_2_ab_geom
+    module: RegistryChallenge
+    status: proved
+  - source: "Lemma 3.3 (ab:extend), Section 3. Unique extension of locally integral classes to H^1(U, A) and smooth-locus vanishing deduced from properness and Weil generic injectivity."
+    lean: DiscreteSelmer.Paper.lemma_3_3_ab_extend
+    module: RegistryChallenge
+    status: proved
+  - source: "Corollary 3.4 (ab:tate) Part 1, Section 3. Additive-group isomorphism between ker(spLim) and SigmaCompletion of ker(A(K) -> A_c(k(c))) (continuous pi_1 identification external)."
+    lean: DiscreteSelmer.Paper.corollary_3_4_ab_tate_kernel
+    module: RegistryChallenge
+    status: proved
+  - source: "Corollary 3.4 (ab:tate) Part 2, Section 3. Simultaneous injectivity across all nonempty prime sets Sigma from abstract Hilbert-specialization data (TateHilbertDensityData)."
+    lean: DiscreteSelmer.Paper.corollary_3_4_ab_tate_injective
+    module: RegistryChallenge
+    status: proved
+  - source: "Discrete Selmer Conjecture ([ST] Conjecture 3.8), Section 3. T_ell Sha_U(A) = 0 for every prime ell and kummerImage = top given [ST] Proposition 3.7."
+    lean: DiscreteSelmer.Paper.discrete_selmer_conjecture
+    module: RegistryChallenge
+    status: proved
+  - source: "Lemma 4.1 (hi:constants), Section 4. Proved orbit-sum finite generation of B, local injectivity H^1(R_v, T) -> H^1(K_v, T), Shapiro kernel criterion, and finite kernel/index of H^1(F, M otimes l^x) -> H^1(F, M otimes L^x) in I_U(T)."
+    lean: DiscreteSelmer.Paper.lemma_4_1_hi_constants
+    module: RegistryChallenge
+    status: proved
+  - source: "Proposition 4.2 incidence core, Section 4 (unconditional). d + N - 1 < 2d + N - 2 (d, N >= 2) and G-stable diagonal/off-diagonal partition."
+    lean: DiscreteSelmer.Paper.prop_4_2_incidence_dimension_and_pairing
+    module: RegistryChallenge
+    status: proved
+  - source: "Proposition 4.2 (hi:special), Section 4. Nonempty general-hyperplane locus, derived |F|-annihilation on connect_AD, and finite fibres of restriction to K_H on shared ambient D.integralS with one-directional ambientIntegral transfer (SemiabelianGeneralHyperplaneData)."
+    lean: DiscreteSelmer.Paper.prop_4_2_hi_special
+    module: RegistryChallenge
+    status: proved
+  - source: "Proposition 4.3 (hi:choices), Section 4. For trdeg_Q K >= 2 (allowing dim U = 1), finiteness of a in H^1(K, S) matching c_v^* z locally, deducing horizontal torus integrality via semiabelian_lift_integral_at and vertical integrality from VerticalDVRTestData (FiniteChoicesData)."
+    lean: DiscreteSelmer.Paper.prop_4_3_hi_choices
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 4.4 (hi:solvable), Section 4. For trdeg_Q K >= 2 and solvable identity component G^circ, localization has finite fibres (proving decompSubgroup = top, injective G0_to_S via supplied twisted Chevalley exact sequence, and c_v^* z local evaluation from local exactness and hpush_z on SolvableGroupData)."
+    lean: DiscreteSelmer.Paper.theorem_4_4_hi_solvable
+    module: RegistryChallenge
+    status: proved
