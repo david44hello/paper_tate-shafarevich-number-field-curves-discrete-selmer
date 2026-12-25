@@ -1,4 +1,16 @@
-Partial formalization only (full main theorems forthcoming; scope listed below).
+<!-- LIVE-LINKS-START -->
+**Checked by two separate proof checkers: Lean 4 and nanoda. Statements compared with Comparator.**
+
+Partial formalization only (full main theorems forthcoming; scope listed below). The 23 checked Lean statements cover five unconditional algebraic cores and 18 conditional algebraic, valuation-theoretic, and cohomological reductions given cited theorems from the literature, stated arithmetic-geometric input structures, and one step of this paper's own proof (curve-to-surface spreading and vertical DVR evaluation in Proposition 4.3, passed as typed inputs; no custom axioms).
+
+| Check | What it tells the reader | Result |
+| --- | --- | --- |
+| Lean 4 | every proof step checked by Lean's kernel | passed |
+| nanoda | an independent proof checker, run alongside Comparator | passed |
+| Comparator | the theorems that are proved are exactly the ones we state | passed |
+
+Blog & proof news: https://mathpreprints.org/u/davegoel/lean/repo/paper_tate-shafarevich-number-field-curves-discrete-selmer/
+<!-- LIVE-LINKS-END -->
 
 # Tate–Shafarevich Finiteness Breaks on Number-Field Curves, Yet the Discrete Selmer Conjecture Holds: Lean 4 proofs
 
