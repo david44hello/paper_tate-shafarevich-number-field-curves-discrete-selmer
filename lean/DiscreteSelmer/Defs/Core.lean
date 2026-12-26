@@ -6,6 +6,7 @@ You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2
 -/
 module
 
+public import DiscreteSelmer.Defs.SurfaceSpreading
 public import Mathlib.Algebra.DirectSum.Basic
 public import Mathlib.Algebra.DirectSum.Module
 public import Mathlib.Algebra.Group.Subgroup.Pointwise
@@ -1510,8 +1511,13 @@ structure SemiabelianHyperplaneData where
   S_to_A_loc_compat : ∀ v s, S_to_A_Kv v (loc_S v s) = abelianExt.loc v (S_to_A s)
   S_to_A_int_compat : ∀ v z, S_to_A_Kv v (intToLoc_S v z) = abelianExt.intToLoc v (S_to_A_Rv v z)
   exact_TSA_Rv : ∀ v (z : H1_Rv_S v), S_to_A_Rv v z = 0 → ∃ w : torusU.H1_Rv_T (divEquiv v), T_to_S_Rv v w = z
+  /-- Properness `A(R_v) = A(K_v)` together with exactness of `A → H¹(T) → H¹(S)` over `R_v`
+  and `K_v`: every class in `ker(H¹(K_v, T) → H¹(K_v, S))` lifts to a class in
+  `ker(H¹(R_v, T) → H¹(R_v, S))` (used to prove both `H¹(R_v, S) ↪ H¹(K_v, S)` and
+  integral lifting). -/
   proper_connect_int : ∀ v (d : torusU.H1_Kv_T (divEquiv v)),
-    T_to_S_Kv v d = 0 → ∃ w : torusU.H1_Rv_T (divEquiv v), torusU.intToLoc_T (divEquiv v) w = d
+    T_to_S_Kv v d = 0 →
+    ∃ w : torusU.H1_Rv_T (divEquiv v), torusU.intToLoc_T (divEquiv v) w = d ∧ T_to_S_Rv v w = 0
   /-- At `D`: `A(K_D) = A(R_D)` connects onto `ker(H¹(K_D, T) → H¹(K_D, S))`, with
   `|F|`-divisible reduction kernel (Hensel) and finitely generated `A_D(k(D))`. -/
   A_RD : Type u
@@ -1575,17 +1581,37 @@ structure SemiabelianGeneralHyperplaneData where
 
 attribute [instance] SemiabelianGeneralHyperplaneData.instAddKS
 
-/-- Local vertical-prime valuation comparison and DVR lifting data along a DVR `R`
-for a cocycle `c` at a vertical prime `s` in the curve branch of Proposition 4.3.
-Given the evaluated cocycle `eval_c`, entrywise valuation comparison (`cocycle_unif_split`),
-integral `S`-image over `R` (`S_img_integral_R`), trivial `A`-image, and DVR lifting inputs,
-Lean proves vanishing of the DVR valuation class via `intToLoc_RA_inj` and DVR torus lifting,
-then deduces local torus integrality at `s` via the cohomological criterion for the supplied
-equivariantly split local valuation sequence. -/
-structure VerticalDVRTestData (surfaceTorus : SemiabelianHyperplaneData.{u})
+section SurfaceSpreadWiring
+
+open CategoryTheory AlgebraicGeometry
+
+/-- Scheme-level spreading-out data for the curve branch (`dim U = 1`, `trdeg_ℚ k ≥ 1`) of
+Proposition 4.3 (Grothendieck, EGA IV₃ Thm. 8.10.5 pp. 37–39 & Thm. 12.2.4 p. 183):
+a smooth quasi-projective surface `𝒰 → B` over a smooth geometrically integral curve `B / k₀`,
+a spread semiabelian scheme `1 → T → S → A → 1` over `𝒰`, a finite étale cover `𝒞 → 𝒰`,
+and a spread étale cohomology class `zCover ∈ H¹(𝒞, S_𝒞)`. -/
+structure SurfaceSpreadData where
+  k₀ : Type u
+  [instFieldK0 : Field k₀]
+  surf : SurfaceSpreading.SmoothQuasiProjectiveSurfaceOverCurve.{u} k₀
+  ext : SurfaceSpreading.SemiabelianSchemeExtension.{u} surf.𝒰
+  𝒞 : AlgebraicGeometry.Scheme.{u}
+  cMap : 𝒞 ⟶ surf.𝒰
+  [instFiniteC : AlgebraicGeometry.IsFinite cMap]
+  [instEtaleC : AlgebraicGeometry.Etale cMap]
+  zCover : SurfaceSpreading.groupSchemeEtaleH1Over cMap ext.S
+
+attribute [instance] SurfaceSpreadData.instFieldK0 SurfaceSpreadData.instFiniteC
+  SurfaceSpreadData.instEtaleC
+
+/-- Completed-DVR valuation sequence and shared-uniformizer factorization of a cocycle `c` near
+a closed point `y ∈ 𝒰_s` outside the exceptional locus in Proposition 4.3 (Serre, *Topics in
+Galois Theory* §3.4 Thm. 3.4.1 p. 25): regular units near `y` map into both `M ⊗ R_wˣ` and
+`M ⊗ R̂ˣ`, and the shared uniformizer `π_s` has valuation `1` in both `M ⊗ L_wˣ` and `M ⊗ Ĵˣ`.
+Entrywise valuation equality is proved in Lean from this factorization. -/
+structure VerticalDVRSharedUnifData (surfaceTorus : SemiabelianHyperplaneData.{u})
     (s : surfaceTorus.torusU.Divisors)
     (c : Cocycle1 surfaceTorus.torusU.F surfaceTorus.torusU.M_L) where
-  /-- Decomposition group `H_s = stab_F(primeAbove s)` at the vertical component `Z ⊆ 𝒱_s`. -/
   M_Rhat : Type u
   [instAddMRhat : AddCommGroup M_Rhat]
   [instActMRhat : DistribMulAction (MulAction.stabilizer surfaceTorus.torusU.F (surfaceTorus.torusU.primeAbove s)) M_Rhat]
@@ -1600,56 +1626,89 @@ structure VerticalDVRTestData (surfaceTorus : SemiabelianHyperplaneData.{u})
   val_J_eqv : ∀ (h : MulAction.stabilizer surfaceTorus.torusU.F (surfaceTorus.torusU.primeAbove s)) a,
     val_J (h • a) = (h : surfaceTorus.torusU.F) • val_J a
   exact_RJM : ∀ x, val_J x = 0 ↔ ∃ u, i_RJ u = x
-  /-- Evaluation of the cocycle `c` on the generic fibre over `R̂`. -/
   eval_c : Cocycle1 (MulAction.stabilizer surfaceTorus.torusU.F (surfaceTorus.torusU.primeAbove s)) M_Jhat
-  /-- Local uniformizer factorization of `c` near `Z` and along `R` (same uniformizer `π_s`):
-  for every `h ∈ H_s`, `eval_c h = u_h + unif_h` where `u_h ∈ im(i_RJ)` (unit along `R`)
-  and `val_J unif_h = val_Lw s (loc_ML s (c h))`. -/
-  cocycle_unif_split : ∀ h : MulAction.stabilizer surfaceTorus.torusU.F (surfaceTorus.torusU.primeAbove s),
-    ∃ (u : M_Rhat) (unif : M_Jhat),
-      eval_c.1 h = i_RJ u + unif ∧
-      val_J unif = surfaceTorus.torusU.val_Lw s (surfaceTorus.torusU.loc_ML s (c.1 (h : surfaceTorus.torusU.F)))
-  /-- Semiabelian cohomology over `R` and `J = Frac(R)` for DVR lifting. -/
-  H1_R_S : Type u
-  [instAddRS : AddCommGroup H1_R_S]
-  H1_J_S : Type u
-  [instAddJS : AddCommGroup H1_J_S]
-  H1_R_A : Type u
-  [instAddRA : AddCommGroup H1_R_A]
-  H1_J_A : Type u
-  [instAddJA : AddCommGroup H1_J_A]
+  RegularUnitsNearY : Type u
+  [instAddRegUnits : AddCommGroup RegularUnitsNearY]
+  regToRw : RegularUnitsNearY →+ surfaceTorus.torusU.M_Rw s
+  regToRhat : RegularUnitsNearY →+ M_Rhat
+  unifSplit_Lw : surfaceTorus.torusU.M →+ surfaceTorus.torusU.M_Lw s
+  val_unifSplit_Lw : ∀ m, surfaceTorus.torusU.val_Lw s (unifSplit_Lw m) = m
+  unifSplit_J : surfaceTorus.torusU.M →+ M_Jhat
+  val_unifSplit_J : ∀ m, val_J (unifSplit_J m) = m
+  cocycle_shared_unif : ∀ h : MulAction.stabilizer surfaceTorus.torusU.F (surfaceTorus.torusU.primeAbove s),
+    ∃ (u : RegularUnitsNearY) (n : surfaceTorus.torusU.M),
+      surfaceTorus.torusU.loc_ML s (c.1 (h : surfaceTorus.torusU.F)) =
+        surfaceTorus.torusU.i_RwLw s (regToRw u) + unifSplit_Lw n ∧
+      eval_c.1 h = i_RJ (regToRhat u) + unifSplit_J n
+
+attribute [instance] VerticalDVRSharedUnifData.instAddMRhat VerticalDVRSharedUnifData.instActMRhat
+  VerticalDVRSharedUnifData.instAddMJhat VerticalDVRSharedUnifData.instActMJhat
+  VerticalDVRSharedUnifData.instAddRegUnits
+
+/-- Scheme-level étale cohomology and pullback functoriality over a relative étale coordinate
+DVR `dvr : RelativeEtaleCoordinateDVR spread.surf sPt y hy` (Grothendieck, EGA IV₄ Prop. 17.11.4
+p. 79 / Stacks Tag 02GH) for the curve branch of Proposition 4.3.
+Lean proves `H¹(R_v, S) ↪ H¹(K_v, S)`, the reduction identity at `vHit`, `Frac(R)`-to-`R`
+valuative extension of both `𝒞`-points via `valuative_extend_over_dvr`, `R`-integrality of
+`T_to_S_J [eval_c]`, shared-uniformizer valuation equality, DVR torus lifting, and local
+torus integrality at `s`. -/
+structure VerticalDVRSchemeData {Divisors : Type u} (C_Kv : Divisors → Type u)
+    (surfaceTorus : SemiabelianHyperplaneData.{u})
+    (horizDivA : Divisors → surfaceTorus.abelianExt.Divisors)
+    (eval_z_Rv : ∀ v : Divisors, C_Kv v → surfaceTorus.H1_Rv_S (horizDivA v))
+    (s : surfaceTorus.torusU.Divisors)
+    (c : Cocycle1 surfaceTorus.torusU.F surfaceTorus.torusU.M_L)
+    {k₀ : Type u} [Field k₀]
+    {surf : SurfaceSpreading.SmoothQuasiProjectiveSurfaceOverCurve.{u} k₀}
+    {𝒞 : AlgebraicGeometry.Scheme.{u}} (cMap : 𝒞 ⟶ surf.𝒰) [AlgebraicGeometry.IsFinite cMap]
+    {sPt : surf.base.B} {y : surf.𝒰} {hy : surf.toB y = sPt}
+    (dvr : SurfaceSpreading.RelativeEtaleCoordinateDVR surf sPt y hy)
+    (vHit : Divisors)
+    (U : VerticalDVRSharedUnifData surfaceTorus s c)
+    (H1_R_S H1_J_S H1_R_A H1_J_A H1_C_S : Type u)
+    [AddCommGroup H1_R_S] [AddCommGroup H1_J_S] [AddCommGroup H1_R_A] [AddCommGroup H1_J_A]
+    [AddCommGroup H1_C_S] (zCover : H1_C_S) where
   intToLoc_RS : H1_R_S →+ H1_J_S
   intToLoc_RA : H1_R_A →+ H1_J_A
   intToLoc_RA_inj : Function.Injective intToLoc_RA
-  T_to_S_J : GroupH1 (MulAction.stabilizer surfaceTorus.torusU.F (surfaceTorus.torusU.primeAbove s)) M_Jhat →+ H1_J_S
-  T_to_S_R : GroupH1 (MulAction.stabilizer surfaceTorus.torusU.F (surfaceTorus.torusU.primeAbove s)) M_Rhat →+ H1_R_S
+  T_to_S_J : GroupH1 (MulAction.stabilizer surfaceTorus.torusU.F (surfaceTorus.torusU.primeAbove s)) U.M_Jhat →+ H1_J_S
+  T_to_S_R : GroupH1 (MulAction.stabilizer surfaceTorus.torusU.F (surfaceTorus.torusU.primeAbove s)) U.M_Rhat →+ H1_R_S
   S_to_A_J : H1_J_S →+ H1_J_A
   S_to_A_R : H1_R_S →+ H1_R_A
-  T_to_S_RJ_compat : ∀ z, T_to_S_J (groupH1Map i_RJ i_RJ_eqv z) = intToLoc_RS (T_to_S_R z)
+  T_to_S_RJ_compat : ∀ z, T_to_S_J (groupH1Map U.i_RJ U.i_RJ_eqv z) = intToLoc_RS (T_to_S_R z)
   S_to_A_RJ_compat : ∀ z, S_to_A_J (intToLoc_RS z) = intToLoc_RA (S_to_A_R z)
+  S_to_A_T_zero_J : ∀ x, S_to_A_J (T_to_S_J x) = 0
   exact_TSA_R : ∀ z : H1_R_S, S_to_A_R z = 0 →
-    ∃ w : GroupH1 (MulAction.stabilizer surfaceTorus.torusU.F (surfaceTorus.torusU.primeAbove s)) M_Rhat,
+    ∃ w : GroupH1 (MulAction.stabilizer surfaceTorus.torusU.F (surfaceTorus.torusU.primeAbove s)) U.M_Rhat,
       T_to_S_R w = z
-  proper_connect_R : ∀ d : GroupH1 (MulAction.stabilizer surfaceTorus.torusU.F (surfaceTorus.torusU.primeAbove s)) M_Jhat,
+  proper_connect_R : ∀ d : GroupH1 (MulAction.stabilizer surfaceTorus.torusU.F (surfaceTorus.torusU.primeAbove s)) U.M_Jhat,
     T_to_S_J d = 0 →
-    ∃ w : GroupH1 (MulAction.stabilizer surfaceTorus.torusU.F (surfaceTorus.torusU.primeAbove s)) M_Rhat,
-      groupH1Map i_RJ i_RJ_eqv w = d
-  /-- Generic point of `Spec R` maps to a closed point `v` of `U` where both `C`-points extend
-  over `R`, making `T_to_S_J [eval_c]` integral over `R` with trivial `A`-image. -/
-  S_img_integral_R : ∃ z : H1_R_S, intToLoc_RS z = T_to_S_J (QuotientAddGroup.mk eval_c)
-  S_img_A_zero_J : S_to_A_J (T_to_S_J (QuotientAddGroup.mk eval_c)) = 0
-
-attribute [instance] VerticalDVRTestData.instAddMRhat VerticalDVRTestData.instActMRhat
-  VerticalDVRTestData.instAddMJhat VerticalDVRTestData.instActMJhat
-  VerticalDVRTestData.instAddRS VerticalDVRTestData.instAddJS
-  VerticalDVRTestData.instAddRA VerticalDVRTestData.instAddJA
+    ∃ w : GroupH1 (MulAction.stabilizer surfaceTorus.torusU.F (surfaceTorus.torusU.primeAbove s)) U.M_Rhat,
+      groupH1Map U.i_RJ U.i_RJ_eqv w = d
+  redToJ_S : surfaceTorus.H1_Rv_S (horizDivA vHit) →+ H1_J_S
+  redToJ_T_compat : ∀ b_Rv : surfaceTorus.torusU.H1_Rv_T (surfaceTorus.divEquiv (horizDivA vHit)),
+    surfaceTorus.torusU.intToLoc_T (surfaceTorus.divEquiv (horizDivA vHit)) b_Rv =
+      surfaceTorus.torusU.loc_T (surfaceTorus.divEquiv (horizDivA vHit)) (QuotientAddGroup.mk c) →
+    redToJ_S (surfaceTorus.T_to_S_Rv (horizDivA vHit) b_Rv) = T_to_S_J (QuotientAddGroup.mk U.eval_c)
+  ptJOf : C_Kv vHit → (AlgebraicGeometry.Spec ↧(FractionRing dvr.R) ⟶ 𝒞)
+  ptJOf_comm : ∀ cv : C_Kv vHit, ptJOf cv ≫ cMap = dvr.specFracToU
+  pullbackR : ∀ (ptR : AlgebraicGeometry.Spec ↧dvr.R ⟶ 𝒞), ptR ≫ cMap = dvr.specToU → H1_C_S →+ H1_R_S
+  pullbackJ : ∀ (ptJ : AlgebraicGeometry.Spec ↧(FractionRing dvr.R) ⟶ 𝒞), ptJ ≫ cMap = dvr.specFracToU → H1_C_S →+ H1_J_S
+  pullback_compat : ∀ (ptR : AlgebraicGeometry.Spec ↧dvr.R ⟶ 𝒞) (hR : ptR ≫ cMap = dvr.specToU) (z : H1_C_S),
+    intToLoc_RS (pullbackR ptR hR z) =
+      pullbackJ (AlgebraicGeometry.Spec.map (CommRingCat.ofHom (algebraMap dvr.R (FractionRing dvr.R))) ≫ ptR)
+        (by rw [CategoryTheory.Category.assoc, hR]; rfl) z
+  redToJ_eval_compat : ∀ cv : C_Kv vHit,
+    redToJ_S (eval_z_Rv vHit cv) = pullbackJ (ptJOf cv) (ptJOf_comm cv) zCover
 
 /-- Data for Proposition 4.3 (`trdeg_ℚ K ≥ 2`, allowing `dim U = 1`).
-In the curve branch (`dim U = 1`), spreading `U` to a surface `𝒰 → B` over `k₀` and the
-local vertical test package enter as typed inputs; horizontal torus integrality is deduced
-in Lean from horizontal `S`-integrality via `semiabelian_lift_integral_at`, and vertical
-torus integrality is deduced from `VerticalDVRTestData` via DVR torus lifting and the split
-local valuation sequence. -/
+In the curve branch (`dim U = 1`), spreading `U` to a scheme-level smooth quasi-projective
+surface `𝒰 → B` (`SurfaceSpreadData`, EGA IV₃ Thms. 8.10.5 & 12.2.4) and the vertical DVR
+coordinate setup (`VerticalDVRTestData`, Serre §3.4 Thm. 3.4.1 & EGA IV₄ Prop. 17.11.4) enter
+as typed inputs; horizontal torus integrality, `H¹(R_v, S) ↪ H¹(K_v, S)`, `Frac(R)`-to-`R`
+valuative extension of `𝒞`-points (`valuative_extend_over_dvr`), `R`-integrality of the
+reduced difference, shared-uniformizer valuation equality, and vertical torus integrality are
+all proved in Lean. -/
 structure FiniteChoicesData where
   dimU : ℕ
   trdeg_k : ℕ
@@ -1670,9 +1729,9 @@ structure FiniteChoicesData where
        (vD : Divisors) (projD : H1_Kv_S vD →+ HD.H1_Kv_S HD.divD),
       (∀ a, (∀ v, ∃ c : C_Kv v, loc v a = eval_z v c) → e a ∈ HD.integralS) ∧
       (∀ a, HD.loc_S HD.divD (e a) = projD (loc vD a))
-  /-- Branch 2 (`dim U = 1`, `trdeg_ℚ k ≥ 1`): spreading `U` to a smooth surface `𝒰 → B`
-  with horizontal divisors (`horizDivA : Divisors → surfaceTorus.abelianExt.Divisors`)
-  and vertical divisors (`VertPrimes`). -/
+  /-- Branch 2 (`dim U = 1`, `trdeg_ℚ k ≥ 1`): spreading `U` to a smooth quasi-projective
+  surface `spread : SurfaceSpreadData` with horizontal divisors (`horizDivA`) and vertical
+  divisors (`VertPrimes`). -/
   curveCase : dimU = 1 →
     Σ' (abelianExt : AbelianExtendData.{u}) (abelianPt : AbelianPointSpecData.{u})
        (hUA : abelianExt.H1_U_A ≃+ abelianPt.H1_U_A)
@@ -1680,10 +1739,13 @@ structure FiniteChoicesData where
        (S_to_A : H1_K_S →+ abelianExt.H1_K_A)
        (spA_vals : C_Kv v0 → abelianPt.H1_kc_Ac)
        (surfaceTorus : SemiabelianHyperplaneData.{u})
+       (spread : SurfaceSpreadData.{u})
        (eS : H1_K_S ≃+ surfaceTorus.H1_K_S)
        (vH : Divisors)
        (T_to_S_vH : surfaceTorus.torusU.H1_Kv_T (surfaceTorus.divEquiv surfaceTorus.divD) →+ H1_Kv_S vH)
        (horizDivA : Divisors → surfaceTorus.abelianExt.Divisors)
+       (loc_horiz_compat : ∀ v : Divisors, H1_Kv_S v →+ surfaceTorus.H1_Kv_S (horizDivA v))
+       (eval_z_Rv : ∀ v : Divisors, C_Kv v → surfaceTorus.H1_Rv_S (horizDivA v))
        (VertPrimes : Type u)
        (_ : Nonempty VertPrimes)
        (vertDiv : VertPrimes → surfaceTorus.torusU.Divisors),
@@ -1701,19 +1763,33 @@ structure FiniteChoicesData where
       -- (d) Every surface prime divisor is either horizontal (from U^{(1)}) or vertical (VertPrimes)
       (∀ w : surfaceTorus.torusU.Divisors,
         (∃ v : Divisors, surfaceTorus.divEquiv (horizDivA v) = w) ∨ (∃ s : VertPrimes, vertDiv s = w)) ∧
-      -- (e) Horizontal local integrality of S-solutions at every v ∈ U^{(1)}
-      --     (horizontal torus integrality of differences is deduced in Lean via semiabelian_lift_integral_at)
-      (∀ a, (∀ v, ∃ c : C_Kv v, loc v a = eval_z v c) →
-        ∀ v : Divisors, ∃ z : surfaceTorus.H1_Rv_S (horizDivA v),
-          surfaceTorus.intToLoc_S (horizDivA v) z = surfaceTorus.loc_S (horizDivA v) (eS a)) ∧
+      -- (e) Horizontal local integrality of c_v^* z by properness of C / U
+      (∀ v a, loc_horiz_compat v (loc v a) = surfaceTorus.loc_S (horizDivA v) (eS a)) ∧
+      (∀ v (cv : C_Kv v),
+        surfaceTorus.intToLoc_S (horizDivA v) (eval_z_Rv v cv) = loc_horiz_compat v (eval_z v cv)) ∧
       -- (f) At every vertical prime s and cocycle c representing a difference lift t,
-      --     the vertical DVR test package holds (`VerticalDVRTestData`)
+      --     Serre §3.4 Thm. 3.4.1 + EGA IV₄ Prop. 17.11.4 supply a relative étale coordinate DVR
+      --     and the scheme-level vertical DVR test package (`VerticalDVRSharedUnifData` + `VerticalDVRSchemeData`)
       (∀ a₁ a₂ (c : Cocycle1 surfaceTorus.torusU.F surfaceTorus.torusU.M_L),
         (∀ v, ∃ c₁ : C_Kv v, loc v a₁ = eval_z v c₁) →
         (∀ v, ∃ c₂ : C_Kv v, loc v a₂ = eval_z v c₂) →
         S_to_A a₁ = S_to_A a₂ →
         surfaceTorus.T_to_S (QuotientAddGroup.mk c) = eS (a₁ - a₂) →
-        ∀ s : VertPrimes, Nonempty (VerticalDVRTestData surfaceTorus (vertDiv s) c))
+        ∀ s : VertPrimes,
+          Nonempty (Σ' (sPt : spread.surf.base.B) (y : spread.surf.𝒰) (hy : spread.surf.toB y = sPt)
+            (dvr : SurfaceSpreading.RelativeEtaleCoordinateDVR spread.surf sPt y hy)
+            (vHit : Divisors)
+            (U : VerticalDVRSharedUnifData surfaceTorus (vertDiv s) c),
+            VerticalDVRSchemeData C_Kv surfaceTorus horizDivA eval_z_Rv (vertDiv s) c
+              spread.cMap dvr vHit U
+              (SurfaceSpreading.groupSchemeEtaleH1Over dvr.specToU spread.ext.S)
+              (SurfaceSpreading.groupSchemeEtaleH1Over dvr.specFracToU spread.ext.S)
+              (SurfaceSpreading.groupSchemeEtaleH1Over dvr.specToU spread.ext.A)
+              (SurfaceSpreading.groupSchemeEtaleH1Over dvr.specFracToU spread.ext.A)
+              (SurfaceSpreading.groupSchemeEtaleH1Over spread.cMap spread.ext.S)
+              spread.zCover))
+
+end SurfaceSpreadWiring
 
 attribute [instance] FiniteChoicesData.instAddKS FiniteChoicesData.instAddKvS
   FiniteChoicesData.instFiniteCKv

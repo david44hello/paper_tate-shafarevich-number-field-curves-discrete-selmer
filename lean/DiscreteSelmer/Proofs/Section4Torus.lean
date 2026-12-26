@@ -1110,10 +1110,29 @@ theorem semiabelian_lift_integral_at (D : SemiabelianHyperplaneData.{u})
   rcases D.exact_TSA_Rv v z hAz with ⟨w₁, hw₁⟩
   have hdiff : D.T_to_S_Kv v (D.torusU.loc_T (D.divEquiv v) t - D.torusU.intToLoc_T (D.divEquiv v) w₁) = 0 := by
     rw [map_sub, D.T_to_S_loc_compat, D.T_to_S_int_compat, hw₁, hz, sub_self]
-  rcases D.proper_connect_int v _ hdiff with ⟨w₂, hw₂⟩
+  rcases D.proper_connect_int v _ hdiff with ⟨w₂, hw₂, _⟩
   refine ⟨w₁ + w₂, ?_⟩
   rw [map_add, hw₂]
   abel
+
+/-- Injectivity of `H¹(R_v, S) → H¹(K_v, S)` (Proposition 4.3, lines 764–766):
+proved from properness for `A` (`abelianExt.intToLoc_inj`), the proved torus injection
+`torus_intToLoc_T_inj`, and `A(R_v) = A(K_v)` (`proper_connect_int`). -/
+theorem semiabelian_intToLoc_S_inj (D : SemiabelianHyperplaneData.{u})
+    (v : D.abelianExt.Divisors) :
+    Function.Injective (D.intToLoc_S v) := by
+  rw [injective_iff_map_eq_zero]
+  intro z hz
+  have hAz : D.S_to_A_Rv v z = 0 := by
+    apply D.abelianExt.intToLoc_inj v
+    rw [map_zero, ← D.S_to_A_int_compat v z, hz, map_zero]
+  rcases D.exact_TSA_Rv v z hAz with ⟨w, rfl⟩
+  have hw_Kv : D.T_to_S_Kv v (D.torusU.intToLoc_T (D.divEquiv v) w) = 0 := by
+    rw [D.T_to_S_int_compat v w, hz]
+  rcases D.proper_connect_int v _ hw_Kv with ⟨w', hw'_eq, hw'_zero⟩
+  have hww' : w' = w := torus_intToLoc_T_inj D.torusU (D.divEquiv v) hw'_eq
+  rw [← hww']
+  exact hw'_zero
 
 /-- Global integral lifting for `1 → T → S → A → 1`:
 if `T_to_S t ∈ I_U(S)` and `S_to_A (T_to_S t) = 0`, then `t ∈ I_U(T)`. -/

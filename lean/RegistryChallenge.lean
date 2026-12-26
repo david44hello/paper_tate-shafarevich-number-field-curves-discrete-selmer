@@ -8,6 +8,25 @@ module
 public import Mathlib.Algebra.DirectSum.Basic
 public import Mathlib.Algebra.DirectSum.Module
 public import Mathlib.Algebra.Group.Subgroup.Pointwise
+public import Mathlib.AlgebraicGeometry.AffineSpace
+public import Mathlib.AlgebraicGeometry.Fiber
+public import Mathlib.AlgebraicGeometry.Geometrically.Connected
+public import Mathlib.AlgebraicGeometry.Geometrically.Integral
+public import Mathlib.AlgebraicGeometry.Group.Abelian
+public import Mathlib.AlgebraicGeometry.Group.Affine
+public import Mathlib.AlgebraicGeometry.Morphisms.Etale
+public import Mathlib.AlgebraicGeometry.Morphisms.Finite
+public import Mathlib.AlgebraicGeometry.Morphisms.Immersion
+public import Mathlib.AlgebraicGeometry.Morphisms.Proper
+public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
+public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Proper
+public import Mathlib.AlgebraicGeometry.ResidueField
+public import Mathlib.AlgebraicGeometry.Sites.AffineEtale
+public import Mathlib.AlgebraicGeometry.ValuativeCriterion
+public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.HasExt
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.CommGrp_
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Over
+public import Mathlib.CategoryTheory.Sites.SheafCohomology.Basic
 public import Mathlib.Data.Finsupp.Basic
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.FieldTheory.Galois.Basic
@@ -20,11 +39,100 @@ public import Mathlib.NumberTheory.NumberField.Basic
 public import Mathlib.NumberTheory.Padics.PadicVal.Basic
 public import Mathlib.RingTheory.AdicCompletion.Basic
 public import Mathlib.RingTheory.DiscreteValuationRing.Basic
+public import Mathlib.RingTheory.HopfAlgebra.MonoidAlgebra
 public import Mathlib.RingTheory.LocalRing.ResidueField.Defs
+public import Mathlib.RingTheory.MvPolynomial.Homogeneous
 public import Mathlib.RingTheory.Norm.Defs
 public import Mathlib.RingTheory.Norm.Transitivity
 /-! Registry Challenge File (Version 1): pure Mathlib imports, 23 open statements for Comparator. -/
 @[expose] public section
+namespace DiscreteSelmer.SurfaceSpreading
+open CategoryTheory Limits Opposite AlgebraicGeometry MonObj CartesianMonoidalCategory
+open scoped MonoidalCategory CategoryTheory.MonObj
+universe u
+section QuasiProjective
+attribute [local instance] MvPolynomial.gradedAlgebra
+noncomputable def projectiveSpaceℤ (N : ℕ) : Scheme.{u} := Proj (MvPolynomial.homogeneousSubmodule (Fin (N + 1)) (ULift.{u} ℤ))
+noncomputable def projectiveSpaceOver (B : Scheme.{u}) (N : ℕ) : Scheme.{u} := pullback (terminal.from B) (terminal.from (projectiveSpaceℤ.{u} N))
+noncomputable def projectiveSpaceOverProj (B : Scheme.{u}) (N : ℕ) : projectiveSpaceOver B N ⟶ B := pullback.fst (terminal.from B) (terminal.from (projectiveSpaceℤ.{u} N))
+def IsQuasiProjectiveOver (B : Scheme.{u}) {X : Scheme.{u}} (f : X ⟶ B) : Prop := ∃ (N : ℕ) (j : X ⟶ projectiveSpaceOver B N), IsImmersion j ∧ QuasiCompact j ∧ j ≫ projectiveSpaceOverProj B N = f
+end QuasiProjective
+structure SmoothCurveOver (k₀ : Type u) [Field k₀] where
+  B : Scheme.{u}
+  toBase : B ⟶ Spec ↧k₀
+  [isIntegral : IsIntegral B]
+  [smoothDimOne : SmoothOfRelativeDimension 1 toBase]
+  [geomIntegral : GeometricallyIntegral toBase]
+  [isSeparated : IsSeparated toBase]
+  [quasiCompact : QuasiCompact toBase]
+attribute [instance] SmoothCurveOver.isIntegral SmoothCurveOver.smoothDimOne SmoothCurveOver.geomIntegral SmoothCurveOver.isSeparated SmoothCurveOver.quasiCompact
+structure SmoothQuasiProjectiveSurfaceOverCurve (k₀ : Type u) [Field k₀] where
+  base : SmoothCurveOver k₀
+  𝒰 : Scheme.{u}
+  toB : 𝒰 ⟶ base.B
+  [isIntegral : IsIntegral 𝒰]
+  [smoothDimOne : SmoothOfRelativeDimension 1 toB]
+  [geomIntegral : GeometricallyIntegral toB]
+  [isSeparated : IsSeparated toB]
+  [quasiCompact : QuasiCompact toB]
+  hQuasiProj : IsQuasiProjectiveOver base.B toB
+attribute [instance] SmoothQuasiProjectiveSurfaceOverCurve.isIntegral SmoothQuasiProjectiveSurfaceOverCurve.smoothDimOne SmoothQuasiProjectiveSurfaceOverCurve.geomIntegral SmoothQuasiProjectiveSurfaceOverCurve.isSeparated SmoothQuasiProjectiveSurfaceOverCurve.quasiCompact
+noncomputable def SmoothQuasiProjectiveSurfaceOverCurve.verticalFiber {k₀ : Type u} [Field k₀] (S : SmoothQuasiProjectiveSurfaceOverCurve k₀) (s : S.base.B) : Scheme.{u} := S.toB.fiber s
+noncomputable def SmoothQuasiProjectiveSurfaceOverCurve.genericCurve {k₀ : Type u} [Field k₀] (S : SmoothQuasiProjectiveSurfaceOverCurve k₀) : Scheme.{u} := S.toB.fiber (genericPoint S.base.B)
+class IsAbelianScheme {𝒰 : Scheme.{u}} (A : Over 𝒰) [GrpObj A] : Prop extends IsCommMonObj A, Smooth A.hom, IsProper A.hom, GeometricallyConnected A.hom
+noncomputable def splitTorusℤ (r : ℕ) : CommGrp (Over (Spec ↧(ULift.{u} ℤ))) := CommGrp.mk ((Spec ↧(MonoidAlgebra (ULift.{u} ℤ) (Multiplicative (Fin r → ℤ)))).asOver (Spec ↧(ULift.{u} ℤ)))
+noncomputable def splitTorusOver (𝒰 : Scheme.{u}) (r : ℕ) : CommGrp (Over 𝒰) := (Over.pullback (specULiftZIsTerminal.from 𝒰)).mapCommGrp.obj (splitTorusℤ.{u} r)
+noncomputable abbrev multiplicativeGroupScheme (𝒰 : Scheme.{u}) : CommGrp (Over 𝒰) := splitTorusOver 𝒰 1
+class IsTorusOver {𝒰 : Scheme.{u}} (T : Over 𝒰) [GrpObj T] : Prop extends IsCommMonObj T, IsAffineHom T.hom, Smooth T.hom where
+  exists_etale_splitting : ∃ (𝒱 : Scheme.{u}) (π : 𝒱 ⟶ 𝒰) (r : ℕ), IsFinite π ∧ Etale π ∧ Surjective π ∧ Nonempty (((Over.pullback π).mapCommGrp.obj (CommGrp.mk T)) ≅ splitTorusOver 𝒱 r)
+structure SemiabelianSchemeExtension (𝒰 : Scheme.{u}) where
+  T : Over 𝒰
+  S : Over 𝒰
+  A : Over 𝒰
+  [grpT : GrpObj T]
+  [grpS : GrpObj S]
+  [grpA : GrpObj A]
+  [commS : IsCommMonObj S]
+  [isTorus : IsTorusOver T]
+  [isAbelian : IsAbelianScheme A]
+  [smoothS : Smooth S.hom]
+  i : T ⟶ S
+  q : S ⟶ A
+  [homI : IsMonHom i]
+  [homQ : IsMonHom q]
+  [smoothQ : Smooth q.left]
+  [surjQ : Surjective q.left]
+  hKer : IsPullback i (toUnit T) q (η[A])
+attribute [instance] SemiabelianSchemeExtension.grpT SemiabelianSchemeExtension.grpS SemiabelianSchemeExtension.grpA SemiabelianSchemeExtension.commS SemiabelianSchemeExtension.isTorus SemiabelianSchemeExtension.isAbelian SemiabelianSchemeExtension.smoothS SemiabelianSchemeExtension.homI SemiabelianSchemeExtension.homQ SemiabelianSchemeExtension.smoothQ SemiabelianSchemeExtension.surjQ
+noncomputable def groupSchemeEtalePresheaf (X : Scheme.{u}) (G : Over X) [GrpObj G] [IsCommMonObj G] : (X.Etale)ᵒᵖ ⥤ AddCommGrpCat.{u} := { obj := fun U => letI : CommGroup (Over.mk U.unop.hom ⟶ G) := Hom.commGroup; AddCommGrpCat.of (Additive (Over.mk U.unop.hom ⟶ G)), map := fun {U V} φ => letI : CommGroup (Over.mk U.unop.hom ⟶ G) := Hom.commGroup; letI : CommGroup (Over.mk V.unop.hom ⟶ G) := Hom.commGroup; let f : Over.mk V.unop.hom ⟶ Over.mk U.unop.hom := Over.homMk φ.unop.left (by simp); AddCommGrpCat.ofHom { toFun := fun g => Additive.ofMul (f ≫ Additive.toMul g), map_zero' := congrArg Additive.ofMul (((yonedaGrpObj G).map f.op).hom.map_one), map_add' := fun g₁ g₂ => congrArg Additive.ofMul (((yonedaGrpObj G).map f.op).hom.map_mul (Additive.toMul g₁) (Additive.toMul g₂)) }, map_id := fun U => by apply AddCommGrpCat.hom_ext; apply AddMonoidHom.ext; intro g; exact congrArg Additive.ofMul (by ext; exact Category.id_comp _), map_comp := fun {U V W} φ ψ => by apply AddCommGrpCat.hom_ext; apply AddMonoidHom.ext; intro g; exact congrArg Additive.ofMul (by ext; exact Category.assoc _ _ _) }
+noncomputable def groupSchemeEtaleSheaf (X : Scheme.{u}) (G : Over X) [GrpObj G] [IsCommMonObj G] : Sheaf X.smallEtaleTopology AddCommGrpCat.{u} := (presheafToSheaf X.smallEtaleTopology AddCommGrpCat.{u}).obj (groupSchemeEtalePresheaf X G)
+noncomputable def groupSchemeEtaleCohomology (X : Scheme.{u}) (G : Over X) [GrpObj G] [IsCommMonObj G] (n : ℕ) : Type u := Sheaf.H (groupSchemeEtaleSheaf X G) n
+noncomputable instance instAddCommGroupEtaleCohomology (X : Scheme.{u}) (G : Over X) [GrpObj G] [IsCommMonObj G] (n : ℕ) : AddCommGroup (groupSchemeEtaleCohomology X G n) := inferInstanceAs (AddCommGroup (Sheaf.H (groupSchemeEtaleSheaf X G) n))
+noncomputable abbrev groupSchemeEtaleH1 (X : Scheme.{u}) (G : Over X) [GrpObj G] [IsCommMonObj G] : Type u := groupSchemeEtaleCohomology X G 1
+noncomputable def pullBackCommGrp {X C : Scheme.{u}} (f : C ⟶ X) (G : Over X) [GrpObj G] [IsCommMonObj G] : CommGrp (Over C) := (Over.pullback f).mapCommGrp.obj (CommGrp.mk G)
+noncomputable def groupSchemeEtaleH1Over {X C : Scheme.{u}} (f : C ⟶ X) (G : Over X) [GrpObj G] [IsCommMonObj G] : Type u := groupSchemeEtaleCohomology C (pullBackCommGrp f G).X 1
+noncomputable instance instAddCommGroupEtaleH1Over {X C : Scheme.{u}} (f : C ⟶ X) (G : Over X) [GrpObj G] [IsCommMonObj G] : AddCommGroup (groupSchemeEtaleH1Over f G) := instAddCommGroupEtaleCohomology C (pullBackCommGrp f G).X 1
+structure RelativeEtaleCoordinateDVR {k₀ : Type u} [Field k₀] (S : SmoothQuasiProjectiveSurfaceOverCurve k₀) (s : S.base.B) (y : S.𝒰) (hy : S.toB y = s) where
+  V : S.base.B.Opens
+  hV : IsAffineOpen V
+  hsV : s ∈ V
+  W : S.𝒰.Opens
+  hW : IsAffineOpen W
+  hyW : y ∈ W
+  hWV : W ≤ S.toB ⁻¹ᵁ V
+  t : Γ(S.𝒰, W)
+  ht_vanish : S.𝒰.evaluation W y hyW t = 0
+  ht_etale : (Polynomial.eval₂RingHom (S.toB.appLE V W hWV).hom t).Etale
+  p_y : PrimeSpectrum (Γ(S.𝒰, W) ⧸ Ideal.span ({t} : Set Γ(S.𝒰, W)))
+  hp_y_map : (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (Ideal.span ({t} : Set Γ(S.𝒰, W))))) ≫ hW.fromSpec) p_y = y
+  [isDomainR : IsDomain (Localization.AtPrime p_y.asIdeal)]
+  [isDVRR : IsDiscreteValuationRing (Localization.AtPrime p_y.asIdeal)]
+attribute [instance] RelativeEtaleCoordinateDVR.isDomainR RelativeEtaleCoordinateDVR.isDVRR
+abbrev RelativeEtaleCoordinateDVR.R {k₀ : Type u} [Field k₀] {S : SmoothQuasiProjectiveSurfaceOverCurve k₀} {s : S.base.B} {y : S.𝒰} {hy : S.toB y = s} (D : RelativeEtaleCoordinateDVR S s y hy) : Type u := Localization.AtPrime D.p_y.asIdeal
+noncomputable def RelativeEtaleCoordinateDVR.specToU {k₀ : Type u} [Field k₀] {S : SmoothQuasiProjectiveSurfaceOverCurve k₀} {s : S.base.B} {y : S.𝒰} {hy : S.toB y = s} (D : RelativeEtaleCoordinateDVR S s y hy) : Spec ↧D.R ⟶ S.𝒰 := Spec.map (CommRingCat.ofHom (algebraMap _ D.R)) ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (Ideal.span ({D.t} : Set Γ(S.𝒰, D.W))))) ≫ D.hW.fromSpec
+noncomputable def RelativeEtaleCoordinateDVR.specFracToU {k₀ : Type u} [Field k₀] {S : SmoothQuasiProjectiveSurfaceOverCurve k₀} {s : S.base.B} {y : S.𝒰} {hy : S.toB y = s} (D : RelativeEtaleCoordinateDVR S s y hy) : Spec ↧(FractionRing D.R) ⟶ S.𝒰 := Spec.map (CommRingCat.ofHom (algebraMap D.R (FractionRing D.R))) ≫ D.specToU
+theorem valuative_extend_over_dvr {k₀ : Type u} [Field k₀] {S : SmoothQuasiProjectiveSurfaceOverCurve k₀} {s : S.base.B} {y : S.𝒰} {hy : S.toB y = s} (D : RelativeEtaleCoordinateDVR S s y hy) {𝒞 : Scheme.{u}} (cMap : 𝒞 ⟶ S.𝒰) [IsFinite cMap] (ptJ : Spec ↧(FractionRing D.R) ⟶ 𝒞) (hcomm : ptJ ≫ cMap = D.specFracToU) : ∃! ptR : Spec ↧D.R ⟶ 𝒞, Spec.map (CommRingCat.ofHom (algebraMap D.R (FractionRing D.R))) ≫ ptR = ptJ ∧ ptR ≫ cMap = D.specToU := by have hProper : IsProper cMap := inferInstance; have hVC : ValuativeCriterion cMap := ((congrFun (congrFun (congrFun IsProper.eq_valuativeCriterion 𝒞) S.𝒰) cMap).mp hProper).1.1.1; let sq : ValuativeCommSq cMap := { R := D.R, K := FractionRing D.R, i₁ := ptJ, i₂ := D.specToU, commSq := ⟨hcomm⟩ }; obtain ⟨⟨ptR, h1, h2⟩⟩ := (ValuativeCriterion.existence hVC) sq; refine ⟨ptR, ⟨h1, h2⟩, fun ptR' ⟨h1', h2'⟩ => ?_⟩; have hSub := (ValuativeCriterion.uniqueness hVC) sq; exact congrArg (fun l => l.l) (hSub.elim ⟨ptR', h1', h2'⟩ ⟨ptR, h1, h2⟩)
+end DiscreteSelmer.SurfaceSpreading
 namespace DiscreteSelmer
 universe u
 noncomputable def normUnitsHom (K L : Type u) [Field K] [Field L] [Algebra K L] [FiniteDimensional K L] : Lˣ →* Kˣ := Units.map (Algebra.norm K)
@@ -44,24 +152,10 @@ structure LocalPlaceData (K L : Type u) [Field K] [Field L] [Algebra K L] [Finit
   [instFinDimLw : ∀ i, FiniteDimensional Kv (Lw i)]
   norm_compat : ∀ x : Lˣ, algebraMap K Kv (Algebra.norm K (x : L)) = ∏ i : Iw, Algebra.norm Kv (algebraMap L (Lw i) (x : L))
 attribute [instance] LocalPlaceData.instFieldKv LocalPlaceData.instAlgKKv LocalPlaceData.instFintypeIw LocalPlaceData.instNonemptyIw LocalPlaceData.instFieldLw LocalPlaceData.instAlgKvLw LocalPlaceData.instAlgLLw LocalPlaceData.instFinDimLw
-noncomputable def productNormHom {K L : Type u} [Field K] [Field L] [Algebra K L] [FiniteDimensional K L] (P : LocalPlaceData K L) : (∀ i : P.Iw, (P.Lw i)ˣ) →* P.Kvˣ where
-  toFun u := ∏ i : P.Iw, normUnitsHom P.Kv (P.Lw i) (u i)
-  map_one' := by change (∏ i : P.Iw, normUnitsHom P.Kv (P.Lw i) (1 : (P.Lw i)ˣ)) = 1; exact Finset.prod_eq_one fun i _ => map_one (normUnitsHom P.Kv (P.Lw i))
-  map_mul' u v := by change (∏ i : P.Iw, normUnitsHom P.Kv (P.Lw i) (u i * v i)) = (∏ i : P.Iw, normUnitsHom P.Kv (P.Lw i) (u i)) * (∏ i : P.Iw, normUnitsHom P.Kv (P.Lw i) (v i)); rw [← Finset.prod_mul_distrib]; exact Finset.prod_congr rfl fun i _ => map_mul (normUnitsHom P.Kv (P.Lw i)) (u i) (v i)
+noncomputable def productNormHom {K L : Type u} [Field K] [Field L] [Algebra K L] [FiniteDimensional K L] (P : LocalPlaceData K L) : (∀ i : P.Iw, (P.Lw i)ˣ) →* P.Kvˣ := { toFun u := ∏ i : P.Iw, normUnitsHom P.Kv (P.Lw i) (u i), map_one' := by change (∏ i : P.Iw, normUnitsHom P.Kv (P.Lw i) (1 : (P.Lw i)ˣ)) = 1; exact Finset.prod_eq_one fun i _ => map_one (normUnitsHom P.Kv (P.Lw i)), map_mul' u v := by change (∏ i : P.Iw, normUnitsHom P.Kv (P.Lw i) (u i * v i)) = (∏ i : P.Iw, normUnitsHom P.Kv (P.Lw i) (u i)) * (∏ i : P.Iw, normUnitsHom P.Kv (P.Lw i) (v i)); rw [← Finset.prod_mul_distrib]; exact Finset.prod_congr rfl fun i _ => map_mul (normUnitsHom P.Kv (P.Lw i)) (u i) (v i) }
 noncomputable def productNormSubgroup {K L : Type u} [Field K] [Field L] [Algebra K L] [FiniteDimensional K L] (P : LocalPlaceData K L) : Subgroup P.Kvˣ := (productNormHom P).range
 noncomputable def localNormPreimage {K L : Type u} [Field K] [Field L] [Algebra K L] [FiniteDimensional K L] (P : LocalPlaceData K L) : Subgroup Kˣ := (productNormSubgroup P).comap (Units.map (algebraMap K P.Kv).toMonoidHom)
-theorem normSubgroup_le_localNormPreimage {K L : Type u} [Field K] [Field L] [Algebra K L] [FiniteDimensional K L] (P : LocalPlaceData K L) :
-    normSubgroup K L ≤ localNormPreimage P := by
-  rintro _ ⟨x, rfl⟩
-  refine ⟨fun i => Units.map (algebraMap L (P.Lw i)).toMonoidHom x, ?_⟩
-  apply Units.ext
-  have hval : ((productNormHom P (fun i => Units.map (algebraMap L (P.Lw i)).toMonoidHom x)) : P.Kv) =
-      ∏ i : P.Iw, Algebra.norm P.Kv (algebraMap L (P.Lw i) (x : L)) := by
-    change ((Units.coeHom P.Kv) (∏ i : P.Iw, normUnitsHom P.Kv (P.Lw i) (Units.map (algebraMap L (P.Lw i)).toMonoidHom x))) = _
-    rw [map_prod]
-    rfl
-  rw [hval]
-  exact (P.norm_compat x).symm
+theorem normSubgroup_le_localNormPreimage {K L : Type u} [Field K] [Field L] [Algebra K L] [FiniteDimensional K L] (P : LocalPlaceData K L) : normSubgroup K L ≤ localNormPreimage P := by rintro _ ⟨x, rfl⟩; refine ⟨fun i => Units.map (algebraMap L (P.Lw i)).toMonoidHom x, ?_⟩; apply Units.ext; have hval : ((productNormHom P (fun i => Units.map (algebraMap L (P.Lw i)).toMonoidHom x)) : P.Kv) = ∏ i : P.Iw, Algebra.norm P.Kv (algebraMap L (P.Lw i) (x : L)) := (by change ((Units.coeHom P.Kv) (∏ i : P.Iw, normUnitsHom P.Kv (P.Lw i) (Units.map (algebraMap L (P.Lw i)).toMonoidHom x))) = _; rw [map_prod]; rfl); rw [hval]; exact (P.norm_compat x).symm
 noncomputable def torusLocalizationHom {K L : Type u} [Field K] [Field L] [Algebra K L] [FiniteDimensional K L] {V : Type u} (places : V → LocalPlaceData K L) : NormQuotient K L →* (∀ v : V, (places v).Kvˣ ⧸ productNormSubgroup (places v)) := MonoidHom.pi fun v : V => QuotientGroup.lift (normSubgroup K L) ((QuotientGroup.mk' (productNormSubgroup (places v))).comp (Units.map (algebraMap K (places v).Kv).toMonoidHom)) (fun _ hx => (QuotientGroup.eq_one_iff _).2 (normSubgroup_le_localNormPreimage (places v) hx))
 noncomputable def shaSubgroup {K L : Type u} [Field K] [Field L] [Algebra K L] [FiniteDimensional K L] {V : Type u} (places : V → LocalPlaceData K L) : Subgroup (NormQuotient K L) := (torusLocalizationHom places).ker
 abbrev QModZ := ℚ ⧸ AddSubgroup.zmultiples (1 : ℚ)
@@ -156,36 +250,7 @@ def kummerSemidirectAction {Γ : Type u} [Group Γ] (m : ℕ) (χ : Γ →* (ZMo
 def kummerQuotientMap {Γ : Type u} [Group Γ] [Fintype Γ] (m : ℕ) (χ : Γ →* (ZMod m)ˣ) : SemidirectProduct (Multiplicative (Fin 4 × Γ → ZMod m)) Γ (kummerSemidirectAction m χ) →* Multiplicative (Fin 4 → ZMod m) where
   toFun x := Multiplicative.ofAdd fun i => ∑ σ : Γ, (((χ σ)⁻¹ : (ZMod m)ˣ) : ZMod m) * Multiplicative.toAdd x.left (i, σ)
   map_one' := by apply Multiplicative.toAdd.injective; funext i; change (∑ σ : Γ, (((χ σ)⁻¹ : (ZMod m)ˣ) : ZMod m) * (0 : ZMod m)) = 0; exact Finset.sum_eq_zero fun _ _ => mul_zero _
-  map_mul' x y := by
-    apply Multiplicative.toAdd.injective
-    funext i
-    change (∑ σ : Γ, (((χ σ)⁻¹ : (ZMod m)ˣ) : ZMod m) *
-        (Multiplicative.toAdd x.left (i, σ) +
-          ((χ x.right : (ZMod m)ˣ) : ZMod m) *
-            Multiplicative.toAdd y.left (i, x.right⁻¹ * σ))) =
-      (∑ σ : Γ, (((χ σ)⁻¹ : (ZMod m)ˣ) : ZMod m) * Multiplicative.toAdd x.left (i, σ)) +
-      (∑ σ : Γ, (((χ σ)⁻¹ : (ZMod m)ˣ) : ZMod m) * Multiplicative.toAdd y.left (i, σ))
-    have hsplit : (∑ σ : Γ, (((χ σ)⁻¹ : (ZMod m)ˣ) : ZMod m) *
-        (Multiplicative.toAdd x.left (i, σ) +
-          ((χ x.right : (ZMod m)ˣ) : ZMod m) *
-            Multiplicative.toAdd y.left (i, x.right⁻¹ * σ))) =
-      (∑ σ : Γ, (((χ σ)⁻¹ : (ZMod m)ˣ) : ZMod m) * Multiplicative.toAdd x.left (i, σ)) +
-      (∑ σ : Γ, (((χ σ)⁻¹ : (ZMod m)ˣ) : ZMod m) *
-        (((χ x.right : (ZMod m)ˣ) : ZMod m) *
-          Multiplicative.toAdd y.left (i, x.right⁻¹ * σ))) := by
-      rw [← Finset.sum_add_distrib]
-      exact Finset.sum_congr rfl fun σ _ => mul_add _ _ _
-    rw [hsplit]
-    congr 1
-    refine Fintype.sum_equiv (Equiv.mulLeft x.right⁻¹) _ _ fun σ => ?_
-    change (((χ σ)⁻¹ : (ZMod m)ˣ) : ZMod m) *
-        (((χ x.right : (ZMod m)ˣ) : ZMod m) *
-          Multiplicative.toAdd y.left (i, x.right⁻¹ * σ)) =
-      (((χ (x.right⁻¹ * σ))⁻¹ : (ZMod m)ˣ) : ZMod m) *
-        Multiplicative.toAdd y.left (i, x.right⁻¹ * σ)
-    rw [← mul_assoc]
-    congr 1
-    rw [map_mul, map_inv, mul_inv_rev, inv_inv, Units.val_mul]
+  map_mul' x y := by apply Multiplicative.toAdd.injective; funext i; change (∑ σ : Γ, (((χ σ)⁻¹ : (ZMod m)ˣ) : ZMod m) * (Multiplicative.toAdd x.left (i, σ) + ((χ x.right : (ZMod m)ˣ) : ZMod m) * Multiplicative.toAdd y.left (i, x.right⁻¹ * σ))) = (∑ σ : Γ, (((χ σ)⁻¹ : (ZMod m)ˣ) : ZMod m) * Multiplicative.toAdd x.left (i, σ)) + (∑ σ : Γ, (((χ σ)⁻¹ : (ZMod m)ˣ) : ZMod m) * Multiplicative.toAdd y.left (i, σ)); have hsplit : (∑ σ : Γ, (((χ σ)⁻¹ : (ZMod m)ˣ) : ZMod m) * (Multiplicative.toAdd x.left (i, σ) + ((χ x.right : (ZMod m)ˣ) : ZMod m) * Multiplicative.toAdd y.left (i, x.right⁻¹ * σ))) = (∑ σ : Γ, (((χ σ)⁻¹ : (ZMod m)ˣ) : ZMod m) * Multiplicative.toAdd x.left (i, σ)) + (∑ σ : Γ, (((χ σ)⁻¹ : (ZMod m)ˣ) : ZMod m) * (((χ x.right : (ZMod m)ˣ) : ZMod m) * Multiplicative.toAdd y.left (i, x.right⁻¹ * σ))) := (by rw [← Finset.sum_add_distrib]; exact Finset.sum_congr rfl fun σ _ => mul_add _ _ _); rw [hsplit]; congr 1; refine Fintype.sum_equiv (Equiv.mulLeft x.right⁻¹) _ _ fun σ => ?_; change (((χ σ)⁻¹ : (ZMod m)ˣ) : ZMod m) * (((χ x.right : (ZMod m)ˣ) : ZMod m) * Multiplicative.toAdd y.left (i, x.right⁻¹ * σ)) = (((χ (x.right⁻¹ * σ))⁻¹ : (ZMod m)ˣ) : ZMod m) * Multiplicative.toAdd y.left (i, x.right⁻¹ * σ); rw [← mul_assoc]; congr 1; rw [map_mul, map_inv, mul_inv_rev, inv_inv, Units.val_mul]
 noncomputable def ratFuncXSubCUnit {Ω : Type u} [Field Ω] (c : Ω) : (RatFunc Ω)ˣ := Units.mk0 (algebraMap (Polynomial Ω) (RatFunc Ω) (Polynomial.X - Polynomial.C c)) (fun h0 => Polynomial.X_sub_C_ne_zero c ((RatFunc.algebraMap_injective Ω) (h0.trans (map_zero _).symm)))
 structure AbelianPlaceFactor (K L : Type u) [Field K] [Field L] [CharZero K] [Algebra K L] [FiniteDimensional K L] (m : ℕ) (P : LocalPlaceData K L) where
   factorPlace : LocalCurvePlaceData.{u} m
@@ -467,48 +532,16 @@ attribute [instance] AbelianExtendData.instAddKA AbelianExtendData.instAddUA Abe
 def AbelianExtendData.IsIntegral (D : AbelianExtendData.{u}) (x : D.H1_K_A) : Prop := ∀ v : D.Divisors, ∃ z : D.H1_Rv_A v, D.intToLoc v z = D.loc v x
 abbrev SigmaNat (PSet : Set ℕ) :=
   { n : ℕ // 0 < n ∧ ∀ p : ℕ, p.Prime → p ∣ n → p ∈ PSet }
-def nsmulSubgroup (M : Type u) [AddCommGroup M] (n : ℕ) : AddSubgroup M where
-  carrier := { x : M | ∃ y : M, n • y = x }
-  zero_mem' := ⟨0, smul_zero n⟩
-  add_mem' := fun ⟨y₁, h₁⟩ ⟨y₂, h₂⟩ => ⟨y₁ + y₂, (smul_add n y₁ y₂).trans (congrArg₂ (· + ·) h₁ h₂)⟩
-  neg_mem' := fun ⟨y, hy⟩ => ⟨-y, (smul_neg n y).trans (congrArg Neg.neg hy)⟩
-def torsionSubgroup (H : Type u) [AddCommGroup H] (n : ℕ) : AddSubgroup H where
-  carrier := { x : H | n • x = 0 }
-  zero_mem' := smul_zero n
-  add_mem' := fun h₁ h₂ => (smul_add n _ _).trans ((congrArg₂ (· + ·) h₁ h₂).trans (add_zero 0))
-  neg_mem' := fun h => (smul_neg n _).trans ((congrArg Neg.neg h).trans neg_zero)
+def nsmulSubgroup (M : Type u) [AddCommGroup M] (n : ℕ) : AddSubgroup M := { carrier := { x : M | ∃ y : M, n • y = x }, zero_mem' := ⟨0, smul_zero n⟩, add_mem' := fun ⟨y₁, h₁⟩ ⟨y₂, h₂⟩ => ⟨y₁ + y₂, (smul_add n y₁ y₂).trans (congrArg₂ (· + ·) h₁ h₂)⟩, neg_mem' := fun ⟨y, hy⟩ => ⟨-y, (smul_neg n y).trans (congrArg Neg.neg hy)⟩ }
+def torsionSubgroup (H : Type u) [AddCommGroup H] (n : ℕ) : AddSubgroup H := { carrier := { x : H | n • x = 0 }, zero_mem' := smul_zero n, add_mem' := fun h₁ h₂ => (smul_add n _ _).trans ((congrArg₂ (· + ·) h₁ h₂).trans (add_zero 0)), neg_mem' := fun h => (smul_neg n _).trans ((congrArg Neg.neg h).trans neg_zero) }
 def modTransition (M : Type u) [AddCommGroup M] {m n : ℕ} (hmn : m ∣ n) : (M ⧸ nsmulSubgroup M n) →+ (M ⧸ nsmulSubgroup M m) :=
   QuotientAddGroup.map (nsmulSubgroup M n) (nsmulSubgroup M m) (AddMonoidHom.id M)
     (fun _ ⟨y, hy⟩ => ⟨(n / m) • y, by rw [← mul_nsmul', Nat.mul_div_cancel' hmn]; exact hy⟩)
-def torsionTransition (H : Type u) [AddCommGroup H] {m n : ℕ} (hmn : m ∣ n) : torsionSubgroup H n →+ torsionSubgroup H m where
-  toFun x := ⟨(n / m) • x.1, by change m • ((n / m) • x.1) = 0; rw [← mul_nsmul', Nat.mul_div_cancel' hmn]; exact x.2⟩
-  map_zero' := Subtype.ext (smul_zero _)
-  map_add' x y := Subtype.ext (smul_add _ x.1 y.1)
-def SigmaCompletion (PSet : Set ℕ) (M : Type u) [AddCommGroup M] : AddSubgroup (∀ n : SigmaNat PSet, M ⧸ nsmulSubgroup M n.1) where
-  carrier := { f | ∀ (m n : SigmaNat PSet) (hmn : m.1 ∣ n.1), modTransition M hmn (f n) = f m }
-  zero_mem' := fun _ _ hmn => map_zero (modTransition M hmn)
-  add_mem' := fun hf hg m n hmn => (map_add (modTransition M hmn) _ _).trans (congrArg₂ (· + ·) (hf m n hmn) (hg m n hmn))
-  neg_mem' := fun hf m n hmn => (map_neg (modTransition M hmn) _).trans (congrArg Neg.neg (hf m n hmn))
-def sigmaCompletionMap (PSet : Set ℕ) {M N : Type u} [AddCommGroup M] [AddCommGroup N] (φ : M →+ N) : SigmaCompletion PSet M →+ SigmaCompletion PSet N where
-  toFun f := ⟨fun n => QuotientAddGroup.map (nsmulSubgroup M n.1) (nsmulSubgroup N n.1) φ (fun _ ⟨y, hy⟩ => ⟨φ y, (map_nsmul φ n.1 y).symm.trans (congrArg φ hy)⟩) (f.1 n),
-    fun m n hmn => by
-      have hcomp := f.2 m n hmn; have hcomm : ∀ q : M ⧸ nsmulSubgroup M n.1, modTransition N hmn (QuotientAddGroup.map (nsmulSubgroup M n.1) (nsmulSubgroup N n.1) φ (fun _ ⟨y, hy⟩ => ⟨φ y, (map_nsmul φ n.1 y).symm.trans (congrArg φ hy)⟩) q) = QuotientAddGroup.map (nsmulSubgroup M m.1) (nsmulSubgroup N m.1) φ (fun _ ⟨y, hy⟩ => ⟨φ y, (map_nsmul φ m.1 y).symm.trans (congrArg φ hy)⟩) (modTransition M hmn q) := fun q => QuotientAddGroup.induction_on q fun _ => rfl
-      rw [hcomm (f.1 n), hcomp]⟩
-  map_zero' := Subtype.ext (funext fun _ => map_zero _)
-  map_add' f g := Subtype.ext (funext fun n => map_add _ (f.1 n) (g.1 n))
-def TateModuleOfTorsion (PSet : Set ℕ) (H : Type u) [AddCommGroup H] : AddSubgroup (∀ n : SigmaNat PSet, torsionSubgroup H n.1) where
-  carrier := { f | ∀ (m n : SigmaNat PSet) (hmn : m.1 ∣ n.1), torsionTransition H hmn (f n) = f m }
-  zero_mem' := fun _ _ hmn => map_zero (torsionTransition H hmn)
-  add_mem' := fun hf hg m n hmn => (map_add (torsionTransition H hmn) _ _).trans (congrArg₂ (· + ·) (hf m n hmn) (hg m n hmn))
-  neg_mem' := fun hf m n hmn => (map_neg (torsionTransition H hmn) _).trans (congrArg Neg.neg (hf m n hmn))
-def tateModuleMap (PSet : Set ℕ) {H₁ H₂ : Type u} [AddCommGroup H₁] [AddCommGroup H₂] (φ : H₁ →+ H₂) : TateModuleOfTorsion PSet H₁ →+ TateModuleOfTorsion PSet H₂ where
-  toFun f := ⟨fun n => ⟨φ (f.1 n).1, (map_nsmul φ n.1 _).symm.trans ((congrArg φ (f.1 n).2).trans (map_zero φ))⟩,
-    fun m n hmn => Subtype.ext (by
-      change (n.1 / m.1) • φ (f.1 n).1 = φ (f.1 m).1
-      rw [← map_nsmul]
-      exact congrArg φ (congrArg Subtype.val (f.2 m n hmn)))⟩
-  map_zero' := Subtype.ext (funext fun _ => Subtype.ext (map_zero φ))
-  map_add' f g := Subtype.ext (funext fun n => Subtype.ext (map_add φ _ _))
+def torsionTransition (H : Type u) [AddCommGroup H] {m n : ℕ} (hmn : m ∣ n) : torsionSubgroup H n →+ torsionSubgroup H m := { toFun := fun x => ⟨(n / m) • x.1, by change m • ((n / m) • x.1) = 0; rw [← mul_nsmul', Nat.mul_div_cancel' hmn]; exact x.2⟩, map_zero' := Subtype.ext (smul_zero _), map_add' := fun x y => Subtype.ext (smul_add _ x.1 y.1) }
+def SigmaCompletion (PSet : Set ℕ) (M : Type u) [AddCommGroup M] : AddSubgroup (∀ n : SigmaNat PSet, M ⧸ nsmulSubgroup M n.1) := { carrier := { f | ∀ (m n : SigmaNat PSet) (hmn : m.1 ∣ n.1), modTransition M hmn (f n) = f m }, zero_mem' := fun _ _ hmn => map_zero (modTransition M hmn), add_mem' := fun hf hg m n hmn => (map_add (modTransition M hmn) _ _).trans (congrArg₂ (· + ·) (hf m n hmn) (hg m n hmn)), neg_mem' := fun hf m n hmn => (map_neg (modTransition M hmn) _).trans (congrArg Neg.neg (hf m n hmn)) }
+def sigmaCompletionMap (PSet : Set ℕ) {M N : Type u} [AddCommGroup M] [AddCommGroup N] (φ : M →+ N) : SigmaCompletion PSet M →+ SigmaCompletion PSet N := { toFun := fun f => ⟨fun n => QuotientAddGroup.map (nsmulSubgroup M n.1) (nsmulSubgroup N n.1) φ (fun _ ⟨y, hy⟩ => ⟨φ y, (map_nsmul φ n.1 y).symm.trans (congrArg φ hy)⟩) (f.1 n), fun m n hmn => by have hcomp := f.2 m n hmn; have hcomm : ∀ q : M ⧸ nsmulSubgroup M n.1, modTransition N hmn (QuotientAddGroup.map (nsmulSubgroup M n.1) (nsmulSubgroup N n.1) φ (fun _ ⟨y, hy⟩ => ⟨φ y, (map_nsmul φ n.1 y).symm.trans (congrArg φ hy)⟩) q) = QuotientAddGroup.map (nsmulSubgroup M m.1) (nsmulSubgroup N m.1) φ (fun _ ⟨y, hy⟩ => ⟨φ y, (map_nsmul φ m.1 y).symm.trans (congrArg φ hy)⟩) (modTransition M hmn q) := fun q => QuotientAddGroup.induction_on q fun _ => rfl; rw [hcomm (f.1 n), hcomp]⟩, map_zero' := Subtype.ext (funext fun _ => map_zero _), map_add' := fun f g => Subtype.ext (funext fun n => map_add _ (f.1 n) (g.1 n)) }
+def TateModuleOfTorsion (PSet : Set ℕ) (H : Type u) [AddCommGroup H] : AddSubgroup (∀ n : SigmaNat PSet, torsionSubgroup H n.1) := { carrier := { f | ∀ (m n : SigmaNat PSet) (hmn : m.1 ∣ n.1), torsionTransition H hmn (f n) = f m }, zero_mem' := fun _ _ hmn => map_zero (torsionTransition H hmn), add_mem' := fun hf hg m n hmn => (map_add (torsionTransition H hmn) _ _).trans (congrArg₂ (· + ·) (hf m n hmn) (hg m n hmn)), neg_mem' := fun hf m n hmn => (map_neg (torsionTransition H hmn) _).trans (congrArg Neg.neg (hf m n hmn)) }
+def tateModuleMap (PSet : Set ℕ) {H₁ H₂ : Type u} [AddCommGroup H₁] [AddCommGroup H₂] (φ : H₁ →+ H₂) : TateModuleOfTorsion PSet H₁ →+ TateModuleOfTorsion PSet H₂ := { toFun := fun f => ⟨fun n => ⟨φ (f.1 n).1, (map_nsmul φ n.1 _).symm.trans ((congrArg φ (f.1 n).2).trans (map_zero φ))⟩, fun m n hmn => Subtype.ext (by change (n.1 / m.1) • φ (f.1 n).1 = φ (f.1 m).1; rw [← map_nsmul]; exact congrArg φ (congrArg Subtype.val (f.2 m n hmn)))⟩, map_zero' := Subtype.ext (funext fun _ => Subtype.ext (map_zero φ)), map_add' := fun f g => Subtype.ext (funext fun n => Subtype.ext (map_add φ _ _)) }
 structure CohomologyInverseSystem (PSet : Set ℕ) where
   G : ℕ → Type u
   [instAdd : ∀ n, AddCommGroup (G n)]
@@ -516,11 +549,7 @@ structure CohomologyInverseSystem (PSet : Set ℕ) where
   trans_self : ∀ (n : ℕ) (x : G n), trans (dvd_refl n) x = x
   trans_comp : ∀ {k m n : ℕ} (hkm : k ∣ m) (hmn : m ∣ n) (x : G n), trans hkm (trans hmn x) = trans (dvd_trans hkm hmn) x
 attribute [instance] CohomologyInverseSystem.instAdd
-def CohomologyInverseSystem.Lim {PSet : Set ℕ} (S : CohomologyInverseSystem.{u} PSet) : AddSubgroup (∀ n : SigmaNat PSet, S.G n.1) where
-  carrier := { f | ∀ (m n : SigmaNat PSet) (hmn : m.1 ∣ n.1), S.trans hmn (f n) = f m }
-  zero_mem' := fun _ _ hmn => map_zero (S.trans hmn)
-  add_mem' := fun hf hg m n hmn => (map_add (S.trans hmn) _ _).trans (congrArg₂ (· + ·) (hf m n hmn) (hg m n hmn))
-  neg_mem' := fun hf m n hmn => (map_neg (S.trans hmn) _).trans (congrArg Neg.neg (hf m n hmn))
+def CohomologyInverseSystem.Lim {PSet : Set ℕ} (S : CohomologyInverseSystem.{u} PSet) : AddSubgroup (∀ n : SigmaNat PSet, S.G n.1) := { carrier := { f | ∀ (m n : SigmaNat PSet) (hmn : m.1 ∣ n.1), S.trans hmn (f n) = f m }, zero_mem' := fun _ _ hmn => map_zero (S.trans hmn), add_mem' := fun hf hg m n hmn => (map_add (S.trans hmn) _ _).trans (congrArg₂ (· + ·) (hf m n hmn) (hg m n hmn)), neg_mem' := fun hf m n hmn => (map_neg (S.trans hmn) _).trans (congrArg Neg.neg (hf m n hmn)) }
 structure TateSpecializationData (PSet : Set ℕ) where
   pointData : AbelianPointSpecData.{u}
   A_K : Type u
@@ -546,10 +575,7 @@ structure TateSpecializationData (PSet : Set ℕ) where
   sp_kum_in_compat : ∀ (n : SigmaNat PSet) (a : A_K), sp_sys n.1 (kumU_in n (QuotientAddGroup.mk a)) = kumc_in n (QuotientAddGroup.mk (sp_pts a))
   sp_kum_out_compat : ∀ (n : SigmaNat PSet) (x : sysU.G n.1), (kumc_out n (sp_sys n.1 x)).1 = pointData.sp_c (kumU_out n x).1
 attribute [instance] TateSpecializationData.instAddAK TateSpecializationData.hAK_fg
-def TateSpecializationData.spLim {PSet : Set ℕ} (D : TateSpecializationData.{u} PSet) : D.sysU.Lim →+ D.sysc.Lim where
-  toFun f := ⟨fun n => D.sp_sys n.1 (f.1 n), fun m n hmn => (D.sp_sys_compat hmn (f.1 n)).trans (congrArg (D.sp_sys m.1) (f.2 m n hmn))⟩
-  map_zero' := Subtype.ext (funext fun n => map_zero (D.sp_sys n.1))
-  map_add' f g := Subtype.ext (funext fun n => map_add (D.sp_sys n.1) (f.1 n) (g.1 n))
+def TateSpecializationData.spLim {PSet : Set ℕ} (D : TateSpecializationData.{u} PSet) : D.sysU.Lim →+ D.sysc.Lim := { toFun f := ⟨fun n => D.sp_sys n.1 (f.1 n), fun m n hmn => (D.sp_sys_compat hmn (f.1 n)).trans (congrArg (D.sp_sys m.1) (f.2 m n hmn))⟩, map_zero' := Subtype.ext (funext fun n => map_zero (D.sp_sys n.1)), map_add' f g := Subtype.ext (funext fun n => map_add (D.sp_sys n.1) (f.1 n) (g.1 n)) }
 structure TateHilbertDensityData where
   A_K : Type u
   [instAddAK : AddCommGroup A_K]
@@ -584,49 +610,19 @@ structure DiscreteSelmerData where
   kummerImage : AddSubgroup DiscreteSelmerGroup
   st_prop_3_7 : (∀ ℓ : ℕ, ℓ.Prime → Subsingleton (TateModuleOfTorsion {ℓ} Sha_U_A)) → kummerImage = ⊤
 attribute [instance] DiscreteSelmerData.instAddSha DiscreteSelmerData.instAddDS
-def Cocycle1 (F A : Type u) [Group F] [AddCommGroup A] [DistribMulAction F A] : AddSubgroup (F → A) where
-  carrier := { c : F → A | ∀ g h : F, c (g * h) = c g + g • c h }
-  zero_mem' := fun g _ => (zero_add (0 : A)).symm.trans (congrArg (0 + ·) (smul_zero g).symm)
-  add_mem' := fun {c d} hc hd g h => by change c (g * h) + d (g * h) = (c g + d g) + g • (c h + d h); rw [hc g h, hd g h, smul_add, add_add_add_comm]
-  neg_mem' := fun {c} hc g h => by change -(c (g * h)) = -c g + g • (-c h); rw [hc g h, smul_neg, neg_add]
-def Coboundary1 (F A : Type u) [Group F] [AddCommGroup A] [DistribMulAction F A] : AddSubgroup (Cocycle1 F A) where
-  carrier := { c : Cocycle1 F A | ∃ a : A, ∀ g : F, c.1 g = g • a - a }
-  zero_mem' := ⟨0, fun g => by change (0 : A) = g • (0 : A) - 0; rw [smul_zero, sub_zero]⟩
-  add_mem' := fun {c d} ⟨a, ha⟩ ⟨b, hb⟩ => ⟨a + b, fun g => by change c.1 g + d.1 g = g • (a + b) - (a + b); rw [ha g, hb g, smul_add, sub_add_sub_comm]⟩
-  neg_mem' := fun {c} ⟨a, ha⟩ => ⟨-a, fun g => by change -(c.1 g) = g • (-a) - (-a); rw [ha g, smul_neg, neg_sub, sub_neg_eq_add, sub_eq_add_neg, add_comm]⟩
+def Cocycle1 (F A : Type u) [Group F] [AddCommGroup A] [DistribMulAction F A] : AddSubgroup (F → A) := { carrier := { c : F → A | ∀ g h : F, c (g * h) = c g + g • c h }, zero_mem' := fun g _ => (zero_add (0 : A)).symm.trans (congrArg (0 + ·) (smul_zero g).symm), add_mem' := fun {c d} hc hd g h => by change c (g * h) + d (g * h) = (c g + d g) + g • (c h + d h); rw [hc g h, hd g h, smul_add, add_add_add_comm], neg_mem' := fun {c} hc g h => by change -(c (g * h)) = -c g + g • (-c h); rw [hc g h, smul_neg, neg_add] }
+def Coboundary1 (F A : Type u) [Group F] [AddCommGroup A] [DistribMulAction F A] : AddSubgroup (Cocycle1 F A) := { carrier := { c : Cocycle1 F A | ∃ a : A, ∀ g : F, c.1 g = g • a - a }, zero_mem' := ⟨0, fun g => by change (0 : A) = g • (0 : A) - 0; rw [smul_zero, sub_zero]⟩, add_mem' := fun {c d} ⟨a, ha⟩ ⟨b, hb⟩ => ⟨a + b, fun g => by change c.1 g + d.1 g = g • (a + b) - (a + b); rw [ha g, hb g, smul_add, sub_add_sub_comm]⟩, neg_mem' := fun {c} ⟨a, ha⟩ => ⟨-a, fun g => by change -(c.1 g) = g • (-a) - (-a); rw [ha g, smul_neg, neg_sub, sub_neg_eq_add, sub_eq_add_neg, add_comm]⟩ }
 abbrev GroupH1 (F A : Type u) [Group F] [AddCommGroup A] [DistribMulAction F A] := Cocycle1 F A ⧸ Coboundary1 F A
-def Invariants0 (F A : Type u) [Group F] [AddCommGroup A] [DistribMulAction F A] : AddSubgroup A where
-  carrier := { a : A | ∀ g : F, g • a = a }
-  zero_mem' := fun g => smul_zero g
-  add_mem' := fun ha hb g => (smul_add g _ _).trans (congrArg₂ (· + ·) (ha g) (hb g))
-  neg_mem' := fun ha g => (smul_neg g _).trans (congrArg Neg.neg (ha g))
-def invariants0Map {F A B : Type u} [Group F] [AddCommGroup A] [AddCommGroup B] [DistribMulAction F A] [DistribMulAction F B] (φ : A →+ B) (hφ : ∀ (g : F) (a : A), φ (g • a) = g • φ a) : Invariants0 F A →+ Invariants0 F B where
-  toFun x := ⟨φ x.1, fun g => (hφ g x.1).symm.trans (congrArg φ (x.2 g))⟩
-  map_zero' := Subtype.ext (map_zero φ)
-  map_add' x y := Subtype.ext (map_add φ x.1 y.1)
-def cocycle1Map {F A B : Type u} [Group F] [AddCommGroup A] [AddCommGroup B] [DistribMulAction F A] [DistribMulAction F B] (φ : A →+ B) (hφ : ∀ (g : F) (a : A), φ (g • a) = g • φ a) : Cocycle1 F A →+ Cocycle1 F B where
-  toFun c := ⟨fun g => φ (c.1 g), fun g h => by change φ (c.1 (g * h)) = φ (c.1 g) + g • φ (c.1 h); rw [c.2 g h, map_add, hφ]⟩
-  map_zero' := Subtype.ext (funext fun _ => map_zero φ)
-  map_add' c d := Subtype.ext (funext fun g => map_add φ (c.1 g) (d.1 g))
+def Invariants0 (F A : Type u) [Group F] [AddCommGroup A] [DistribMulAction F A] : AddSubgroup A := { carrier := { a : A | ∀ g : F, g • a = a }, zero_mem' := fun g => smul_zero g, add_mem' := fun ha hb g => (smul_add g _ _).trans (congrArg₂ (· + ·) (ha g) (hb g)), neg_mem' := fun ha g => (smul_neg g _).trans (congrArg Neg.neg (ha g)) }
+def invariants0Map {F A B : Type u} [Group F] [AddCommGroup A] [AddCommGroup B] [DistribMulAction F A] [DistribMulAction F B] (φ : A →+ B) (hφ : ∀ (g : F) (a : A), φ (g • a) = g • φ a) : Invariants0 F A →+ Invariants0 F B := { toFun x := ⟨φ x.1, fun g => (hφ g x.1).symm.trans (congrArg φ (x.2 g))⟩, map_zero' := Subtype.ext (map_zero φ), map_add' x y := Subtype.ext (map_add φ x.1 y.1) }
+def cocycle1Map {F A B : Type u} [Group F] [AddCommGroup A] [AddCommGroup B] [DistribMulAction F A] [DistribMulAction F B] (φ : A →+ B) (hφ : ∀ (g : F) (a : A), φ (g • a) = g • φ a) : Cocycle1 F A →+ Cocycle1 F B := { toFun c := ⟨fun g => φ (c.1 g), fun g h => by change φ (c.1 (g * h)) = φ (c.1 g) + g • φ (c.1 h); rw [c.2 g h, map_add, hφ]⟩, map_zero' := Subtype.ext (funext fun _ => map_zero φ), map_add' c d := Subtype.ext (funext fun g => map_add φ (c.1 g) (d.1 g)) }
 def groupH1Map {F A B : Type u} [Group F] [AddCommGroup A] [AddCommGroup B] [DistribMulAction F A] [DistribMulAction F B] (φ : A →+ B) (hφ : ∀ (g : F) (a : A), φ (g • a) = g • φ a) : GroupH1 F A →+ GroupH1 F B :=
   QuotientAddGroup.map (Coboundary1 F A) (Coboundary1 F B) (cocycle1Map φ hφ)
     (fun c ⟨a, ha⟩ => ⟨φ a, fun g => by change φ (c.1 g) = g • φ a - φ a; rw [ha g, map_sub, hφ]⟩)
-def groupH1ResMap {F A B : Type u} [Group F] (H : Subgroup F) [AddCommGroup A] [AddCommGroup B] [DistribMulAction F A] [DistribMulAction H B] (φ : A →+ B) (hφ : ∀ (h : H) (a : A), φ ((h : F) • a) = h • φ a) : GroupH1 F A →+ GroupH1 H B :=
-  QuotientAddGroup.map (Coboundary1 F A) (Coboundary1 H B)
-    { toFun := fun c => ⟨fun h => φ (c.1 (h : F)), fun h₁ h₂ => by
-        change φ (c.1 ((h₁ : F) * (h₂ : F))) = φ (c.1 (h₁ : F)) + h₁ • φ (c.1 (h₂ : F))
-        rw [c.2, map_add, hφ]⟩
-      map_zero' := Subtype.ext (funext fun _ => map_zero φ)
-      map_add' := fun c d => Subtype.ext (funext fun h => map_add φ (c.1 (h : F)) (d.1 (h : F))) }
-    (fun c ⟨a, ha⟩ => ⟨φ a, fun h => by change φ (c.1 (h : F)) = h • φ a - φ a; rw [ha (h : F), map_sub, hφ]⟩)
+def groupH1ResMap {F A B : Type u} [Group F] (H : Subgroup F) [AddCommGroup A] [AddCommGroup B] [DistribMulAction F A] [DistribMulAction H B] (φ : A →+ B) (hφ : ∀ (h : H) (a : A), φ ((h : F) • a) = h • φ a) : GroupH1 F A →+ GroupH1 H B := QuotientAddGroup.map (Coboundary1 F A) (Coboundary1 H B) { toFun := fun c => ⟨fun h => φ (c.1 (h : F)), fun h₁ h₂ => by change φ (c.1 ((h₁ : F) * (h₂ : F))) = φ (c.1 (h₁ : F)) + h₁ • φ (c.1 (h₂ : F)); rw [c.2, map_add, hφ]⟩, map_zero' := Subtype.ext (funext fun _ => map_zero φ), map_add' := fun c d => Subtype.ext (funext fun h => map_add φ (c.1 (h : F)) (d.1 (h : F))) } (fun c ⟨a, ha⟩ => ⟨φ a, fun h => by change φ (c.1 (h : F)) = h • φ a - φ a; rw [ha (h : F), map_sub, hφ]⟩)
 noncomputable def finsuppDiagSmul {F VPrimes M : Type u} [Group F] [MulAction F VPrimes] [AddCommGroup M] [DistribMulAction F M] (g : F) (f : VPrimes →₀ M) : VPrimes →₀ M := (f.equivMapDomain (MulAction.toPerm g)).mapRange (fun m => g • m) (smul_zero g)
 @[instance_reducible]
-noncomputable def finsuppDiagAction (F VPrimes M : Type u) [Group F] [MulAction F VPrimes] [AddCommGroup M] [DistribMulAction F M] : DistribMulAction F (VPrimes →₀ M) where
-  smul := finsuppDiagSmul
-  one_smul f := by ext Q; change (1 : F) • f ((MulAction.toPerm (1 : F)).symm Q) = f Q; simp
-  mul_smul g₁ g₂ f := by ext Q; change (g₁ * g₂) • f ((MulAction.toPerm (g₁ * g₂)).symm Q) = g₁ • (g₂ • f ((MulAction.toPerm g₂).symm ((MulAction.toPerm g₁).symm Q))); rw [mul_smul]; apply congrArg (g₁ • ·); apply congrArg (g₂ • ·); apply congrArg f; change (g₁ * g₂)⁻¹ • Q = g₂⁻¹ • (g₁⁻¹ • Q); rw [mul_inv_rev, mul_smul]
-  smul_zero g := by ext Q; change g • (0 : M) = 0; exact smul_zero g
-  smul_add g f₁ f₂ := by ext Q; change g • (f₁ ((MulAction.toPerm g).symm Q) + f₂ ((MulAction.toPerm g).symm Q)) = g • f₁ ((MulAction.toPerm g).symm Q) + g • f₂ ((MulAction.toPerm g).symm Q); exact smul_add g _ _
+noncomputable def finsuppDiagAction (F VPrimes M : Type u) [Group F] [MulAction F VPrimes] [AddCommGroup M] [DistribMulAction F M] : DistribMulAction F (VPrimes →₀ M) := { smul := finsuppDiagSmul, one_smul f := by ext Q; change (1 : F) • f ((MulAction.toPerm (1 : F)).symm Q) = f Q; simp, mul_smul g₁ g₂ f := by ext Q; change (g₁ * g₂) • f ((MulAction.toPerm (g₁ * g₂)).symm Q) = g₁ • (g₂ • f ((MulAction.toPerm g₂).symm ((MulAction.toPerm g₁).symm Q))); rw [mul_smul]; apply congrArg (g₁ • ·); apply congrArg (g₂ • ·); apply congrArg f; change (g₁ * g₂)⁻¹ • Q = g₂⁻¹ • (g₁⁻¹ • Q); rw [mul_inv_rev, mul_smul], smul_zero g := by ext Q; change g • (0 : M) = 0; exact smul_zero g, smul_add g f₁ f₂ := by ext Q; change g • (f₁ ((MulAction.toPerm g).symm Q) + f₂ ((MulAction.toPerm g).symm Q)) = g • f₁ ((MulAction.toPerm g).symm Q) + g • f₂ ((MulAction.toPerm g).symm Q); exact smul_add g _ _ }
 structure TorusDivisorModuleData where
   F : Type u
   [instGroupF : Group F]
@@ -714,16 +710,7 @@ abbrev TorusDivisorModuleData.H1_Kv_T (D : TorusDivisorModuleData.{u}) (v : D.Di
 abbrev TorusDivisorModuleData.H1_Rv_T (D : TorusDivisorModuleData.{u}) (v : D.Divisors) := GroupH1 (MulAction.stabilizer D.F (D.primeAbove v)) (D.M_Rw v)
 def TorusDivisorModuleData.loc_T (D : TorusDivisorModuleData.{u}) (v : D.Divisors) : GroupH1 D.F D.M_L →+ D.H1_Kv_T v := groupH1ResMap (MulAction.stabilizer D.F (D.primeAbove v)) (D.loc_ML v) (D.loc_ML_eqv v)
 def TorusDivisorModuleData.intToLoc_T (D : TorusDivisorModuleData.{u}) (v : D.Divisors) : D.H1_Rv_T v →+ D.H1_Kv_T v := groupH1Map (D.i_RwLw v) (D.i_RwLw_eqv v)
-def TorusDivisorModuleData.integralSubgroup (D : TorusDivisorModuleData.{u}) : AddSubgroup (GroupH1 D.F D.M_L) where
-  carrier := { t | ∀ v : D.Divisors, ∃ z : D.H1_Rv_T v, D.intToLoc_T v z = D.loc_T v t }
-  zero_mem' := fun _v => ⟨0, (map_zero _).trans (map_zero _).symm⟩
-  add_mem' := fun ht₁ ht₂ v =>
-    let ⟨z₁, h₁⟩ := ht₁ v
-    let ⟨z₂, h₂⟩ := ht₂ v
-    ⟨z₁ + z₂, (map_add _ z₁ z₂).trans ((congrArg₂ (· + ·) h₁ h₂).trans (map_add _ _ _).symm)⟩
-  neg_mem' := fun ht v =>
-    let ⟨z, hz⟩ := ht v
-    ⟨-z, (map_neg _ z).trans ((congrArg Neg.neg hz).trans (map_neg _ _).symm)⟩
+def TorusDivisorModuleData.integralSubgroup (D : TorusDivisorModuleData.{u}) : AddSubgroup (GroupH1 D.F D.M_L) := { carrier := { t | ∀ v : D.Divisors, ∃ z : D.H1_Rv_T v, D.intToLoc_T v z = D.loc_T v t }, zero_mem' := fun _v => ⟨0, (map_zero _).trans (map_zero _).symm⟩, add_mem' := fun ht₁ ht₂ v => let ⟨z₁, h₁⟩ := ht₁ v; let ⟨z₂, h₂⟩ := ht₂ v; ⟨z₁ + z₂, (map_add _ z₁ z₂).trans ((congrArg₂ (· + ·) h₁ h₂).trans (map_add _ _ _).symm)⟩, neg_mem' := fun ht v => let ⟨z, hz⟩ := ht v; ⟨-z, (map_neg _ z).trans ((congrArg Neg.neg hz).trans (map_neg _ _).symm)⟩ }
 def TorusDivisorModuleData.constantsToGeneric (D : TorusDivisorModuleData.{u}) : GroupH1 D.F D.M_l →+ GroupH1 D.F D.M_L :=
   groupH1Map (D.i_EL.comp D.i_lE) fun g a => by change D.i_EL (D.i_lE (g • a)) = g • D.i_EL (D.i_lE a); rw [D.i_lE_eqv, D.i_EL_eqv]
 structure SemiabelianHyperplaneData where
@@ -767,7 +754,7 @@ structure SemiabelianHyperplaneData where
   S_to_A_loc_compat : ∀ v s, S_to_A_Kv v (loc_S v s) = abelianExt.loc v (S_to_A s)
   S_to_A_int_compat : ∀ v z, S_to_A_Kv v (intToLoc_S v z) = abelianExt.intToLoc v (S_to_A_Rv v z)
   exact_TSA_Rv : ∀ v (z : H1_Rv_S v), S_to_A_Rv v z = 0 → ∃ w : torusU.H1_Rv_T (divEquiv v), T_to_S_Rv v w = z
-  proper_connect_int : ∀ v (d : torusU.H1_Kv_T (divEquiv v)), T_to_S_Kv v d = 0 → ∃ w : torusU.H1_Rv_T (divEquiv v), torusU.intToLoc_T (divEquiv v) w = d
+  proper_connect_int : ∀ v (d : torusU.H1_Kv_T (divEquiv v)), T_to_S_Kv v d = 0 → ∃ w : torusU.H1_Rv_T (divEquiv v), torusU.intToLoc_T (divEquiv v) w = d ∧ T_to_S_Rv v w = 0
   A_RD : Type u
   [instAddARD : AddCommGroup A_RD]
   A_D_kD : Type u
@@ -778,16 +765,7 @@ structure SemiabelianHyperplaneData where
   connect_AD : A_RD →+ torusU.H1_Kv_T (divEquiv divD)
   locD_T_in_connect : ∀ d : torusU.H1_Kv_T (divEquiv divD), T_to_S_Kv divD d = 0 → ∃ x : A_RD, connect_AD x = d
 attribute [instance] SemiabelianHyperplaneData.instAddKS SemiabelianHyperplaneData.instAddKvS SemiabelianHyperplaneData.instAddRvS SemiabelianHyperplaneData.instAddARD SemiabelianHyperplaneData.instAddADkD SemiabelianHyperplaneData.hADkD_fg
-def SemiabelianHyperplaneData.integralS (D : SemiabelianHyperplaneData.{u}) : AddSubgroup D.H1_K_S where
-  carrier := { s | ∀ v, ∃ z : D.H1_Rv_S v, D.intToLoc_S v z = D.loc_S v s }
-  zero_mem' := fun _ => ⟨0, (map_zero _).trans (map_zero _).symm⟩
-  add_mem' := fun hs₁ hs₂ v =>
-    let ⟨z₁, h₁⟩ := hs₁ v
-    let ⟨z₂, h₂⟩ := hs₂ v
-    ⟨z₁ + z₂, (map_add _ z₁ z₂).trans ((congrArg₂ (· + ·) h₁ h₂).trans (map_add _ _ _).symm)⟩
-  neg_mem' := fun hs v =>
-    let ⟨z, hz⟩ := hs v
-    ⟨-z, (map_neg _ z).trans ((congrArg Neg.neg hz).trans (map_neg _ _).symm)⟩
+def SemiabelianHyperplaneData.integralS (D : SemiabelianHyperplaneData.{u}) : AddSubgroup D.H1_K_S := { carrier := { s | ∀ v, ∃ z : D.H1_Rv_S v, D.intToLoc_S v z = D.loc_S v s }, zero_mem' := fun _ => ⟨0, (map_zero _).trans (map_zero _).symm⟩, add_mem' := fun hs₁ hs₂ v => let ⟨z₁, h₁⟩ := hs₁ v; let ⟨z₂, h₂⟩ := hs₂ v; ⟨z₁ + z₂, (map_add _ z₁ z₂).trans ((congrArg₂ (· + ·) h₁ h₂).trans (map_add _ _ _).symm)⟩, neg_mem' := fun hs v => let ⟨z, hz⟩ := hs v; ⟨-z, (map_neg _ z).trans ((congrArg Neg.neg hz).trans (map_neg _ _).symm)⟩ }
 structure SemiabelianGeneralHyperplaneData where
   dimU : ℕ
   hdimU : 2 ≤ dimU
@@ -803,7 +781,20 @@ structure SemiabelianGeneralHyperplaneData where
   ambientEquiv : ∀ (H : Hyperplane) (hH : H ∈ generalHyperplanes), H1_K_S ≃+ (atHyperplane H hH).H1_K_S
   ambientIntegral : ∀ (H : Hyperplane) (hH : H ∈ generalHyperplanes) (s : H1_K_S), s ∈ integralS → ambientEquiv H hH s ∈ (atHyperplane H hH).integralS
 attribute [instance] SemiabelianGeneralHyperplaneData.instAddKS
-structure VerticalDVRTestData (surfaceTorus : SemiabelianHyperplaneData.{u}) (s : surfaceTorus.torusU.Divisors) (c : Cocycle1 surfaceTorus.torusU.F surfaceTorus.torusU.M_L) where
+section SurfaceSpreadWiring
+open CategoryTheory AlgebraicGeometry
+structure SurfaceSpreadData where
+  k₀ : Type u
+  [instFieldK0 : Field k₀]
+  surf : SurfaceSpreading.SmoothQuasiProjectiveSurfaceOverCurve.{u} k₀
+  ext : SurfaceSpreading.SemiabelianSchemeExtension.{u} surf.𝒰
+  𝒞 : AlgebraicGeometry.Scheme.{u}
+  cMap : 𝒞 ⟶ surf.𝒰
+  [instFiniteC : AlgebraicGeometry.IsFinite cMap]
+  [instEtaleC : AlgebraicGeometry.Etale cMap]
+  zCover : SurfaceSpreading.groupSchemeEtaleH1Over cMap ext.S
+attribute [instance] SurfaceSpreadData.instFieldK0 SurfaceSpreadData.instFiniteC SurfaceSpreadData.instEtaleC
+structure VerticalDVRSharedUnifData (surfaceTorus : SemiabelianHyperplaneData.{u}) (s : surfaceTorus.torusU.Divisors) (c : Cocycle1 surfaceTorus.torusU.F surfaceTorus.torusU.M_L) where
   M_Rhat : Type u
   [instAddMRhat : AddCommGroup M_Rhat]
   [instActMRhat : DistribMulAction (MulAction.stabilizer surfaceTorus.torusU.F (surfaceTorus.torusU.primeAbove s)) M_Rhat]
@@ -817,29 +808,37 @@ structure VerticalDVRTestData (surfaceTorus : SemiabelianHyperplaneData.{u}) (s 
   val_J_eqv : ∀ (h : MulAction.stabilizer surfaceTorus.torusU.F (surfaceTorus.torusU.primeAbove s)) a, val_J (h • a) = (h : surfaceTorus.torusU.F) • val_J a
   exact_RJM : ∀ x, val_J x = 0 ↔ ∃ u, i_RJ u = x
   eval_c : Cocycle1 (MulAction.stabilizer surfaceTorus.torusU.F (surfaceTorus.torusU.primeAbove s)) M_Jhat
-  cocycle_unif_split : ∀ h : MulAction.stabilizer surfaceTorus.torusU.F (surfaceTorus.torusU.primeAbove s), ∃ (u : M_Rhat) (unif : M_Jhat), eval_c.1 h = i_RJ u + unif ∧ val_J unif = surfaceTorus.torusU.val_Lw s (surfaceTorus.torusU.loc_ML s (c.1 (h : surfaceTorus.torusU.F)))
-  H1_R_S : Type u
-  [instAddRS : AddCommGroup H1_R_S]
-  H1_J_S : Type u
-  [instAddJS : AddCommGroup H1_J_S]
-  H1_R_A : Type u
-  [instAddRA : AddCommGroup H1_R_A]
-  H1_J_A : Type u
-  [instAddJA : AddCommGroup H1_J_A]
+  RegularUnitsNearY : Type u
+  [instAddRegUnits : AddCommGroup RegularUnitsNearY]
+  regToRw : RegularUnitsNearY →+ surfaceTorus.torusU.M_Rw s
+  regToRhat : RegularUnitsNearY →+ M_Rhat
+  unifSplit_Lw : surfaceTorus.torusU.M →+ surfaceTorus.torusU.M_Lw s
+  val_unifSplit_Lw : ∀ m, surfaceTorus.torusU.val_Lw s (unifSplit_Lw m) = m
+  unifSplit_J : surfaceTorus.torusU.M →+ M_Jhat
+  val_unifSplit_J : ∀ m, val_J (unifSplit_J m) = m
+  cocycle_shared_unif : ∀ h : MulAction.stabilizer surfaceTorus.torusU.F (surfaceTorus.torusU.primeAbove s), ∃ (u : RegularUnitsNearY) (n : surfaceTorus.torusU.M), surfaceTorus.torusU.loc_ML s (c.1 (h : surfaceTorus.torusU.F)) = surfaceTorus.torusU.i_RwLw s (regToRw u) + unifSplit_Lw n ∧ eval_c.1 h = i_RJ (regToRhat u) + unifSplit_J n
+attribute [instance] VerticalDVRSharedUnifData.instAddMRhat VerticalDVRSharedUnifData.instActMRhat VerticalDVRSharedUnifData.instAddMJhat VerticalDVRSharedUnifData.instActMJhat VerticalDVRSharedUnifData.instAddRegUnits
+structure VerticalDVRSchemeData {Divisors : Type u} (C_Kv : Divisors → Type u) (surfaceTorus : SemiabelianHyperplaneData.{u}) (horizDivA : Divisors → surfaceTorus.abelianExt.Divisors) (eval_z_Rv : ∀ v : Divisors, C_Kv v → surfaceTorus.H1_Rv_S (horizDivA v)) (s : surfaceTorus.torusU.Divisors) (c : Cocycle1 surfaceTorus.torusU.F surfaceTorus.torusU.M_L) {k₀ : Type u} [Field k₀] {surf : SurfaceSpreading.SmoothQuasiProjectiveSurfaceOverCurve.{u} k₀} {𝒞 : AlgebraicGeometry.Scheme.{u}} (cMap : 𝒞 ⟶ surf.𝒰) [AlgebraicGeometry.IsFinite cMap] {sPt : surf.base.B} {y : surf.𝒰} {hy : surf.toB y = sPt} (dvr : SurfaceSpreading.RelativeEtaleCoordinateDVR surf sPt y hy) (vHit : Divisors) (U : VerticalDVRSharedUnifData surfaceTorus s c) (H1_R_S H1_J_S H1_R_A H1_J_A H1_C_S : Type u) [AddCommGroup H1_R_S] [AddCommGroup H1_J_S] [AddCommGroup H1_R_A] [AddCommGroup H1_J_A] [AddCommGroup H1_C_S] (zCover : H1_C_S) where
   intToLoc_RS : H1_R_S →+ H1_J_S
   intToLoc_RA : H1_R_A →+ H1_J_A
   intToLoc_RA_inj : Function.Injective intToLoc_RA
-  T_to_S_J : GroupH1 (MulAction.stabilizer surfaceTorus.torusU.F (surfaceTorus.torusU.primeAbove s)) M_Jhat →+ H1_J_S
-  T_to_S_R : GroupH1 (MulAction.stabilizer surfaceTorus.torusU.F (surfaceTorus.torusU.primeAbove s)) M_Rhat →+ H1_R_S
+  T_to_S_J : GroupH1 (MulAction.stabilizer surfaceTorus.torusU.F (surfaceTorus.torusU.primeAbove s)) U.M_Jhat →+ H1_J_S
+  T_to_S_R : GroupH1 (MulAction.stabilizer surfaceTorus.torusU.F (surfaceTorus.torusU.primeAbove s)) U.M_Rhat →+ H1_R_S
   S_to_A_J : H1_J_S →+ H1_J_A
   S_to_A_R : H1_R_S →+ H1_R_A
-  T_to_S_RJ_compat : ∀ z, T_to_S_J (groupH1Map i_RJ i_RJ_eqv z) = intToLoc_RS (T_to_S_R z)
+  T_to_S_RJ_compat : ∀ z, T_to_S_J (groupH1Map U.i_RJ U.i_RJ_eqv z) = intToLoc_RS (T_to_S_R z)
   S_to_A_RJ_compat : ∀ z, S_to_A_J (intToLoc_RS z) = intToLoc_RA (S_to_A_R z)
-  exact_TSA_R : ∀ z : H1_R_S, S_to_A_R z = 0 → ∃ w : GroupH1 (MulAction.stabilizer surfaceTorus.torusU.F (surfaceTorus.torusU.primeAbove s)) M_Rhat, T_to_S_R w = z
-  proper_connect_R : ∀ d : GroupH1 (MulAction.stabilizer surfaceTorus.torusU.F (surfaceTorus.torusU.primeAbove s)) M_Jhat, T_to_S_J d = 0 → ∃ w : GroupH1 (MulAction.stabilizer surfaceTorus.torusU.F (surfaceTorus.torusU.primeAbove s)) M_Rhat, groupH1Map i_RJ i_RJ_eqv w = d
-  S_img_integral_R : ∃ z : H1_R_S, intToLoc_RS z = T_to_S_J (QuotientAddGroup.mk eval_c)
-  S_img_A_zero_J : S_to_A_J (T_to_S_J (QuotientAddGroup.mk eval_c)) = 0
-attribute [instance] VerticalDVRTestData.instAddMRhat VerticalDVRTestData.instActMRhat VerticalDVRTestData.instAddMJhat VerticalDVRTestData.instActMJhat VerticalDVRTestData.instAddRS VerticalDVRTestData.instAddJS VerticalDVRTestData.instAddRA VerticalDVRTestData.instAddJA
+  S_to_A_T_zero_J : ∀ x, S_to_A_J (T_to_S_J x) = 0
+  exact_TSA_R : ∀ z : H1_R_S, S_to_A_R z = 0 → ∃ w : GroupH1 (MulAction.stabilizer surfaceTorus.torusU.F (surfaceTorus.torusU.primeAbove s)) U.M_Rhat, T_to_S_R w = z
+  proper_connect_R : ∀ d : GroupH1 (MulAction.stabilizer surfaceTorus.torusU.F (surfaceTorus.torusU.primeAbove s)) U.M_Jhat, T_to_S_J d = 0 → ∃ w : GroupH1 (MulAction.stabilizer surfaceTorus.torusU.F (surfaceTorus.torusU.primeAbove s)) U.M_Rhat, groupH1Map U.i_RJ U.i_RJ_eqv w = d
+  redToJ_S : surfaceTorus.H1_Rv_S (horizDivA vHit) →+ H1_J_S
+  redToJ_T_compat : ∀ b_Rv : surfaceTorus.torusU.H1_Rv_T (surfaceTorus.divEquiv (horizDivA vHit)), surfaceTorus.torusU.intToLoc_T (surfaceTorus.divEquiv (horizDivA vHit)) b_Rv = surfaceTorus.torusU.loc_T (surfaceTorus.divEquiv (horizDivA vHit)) (QuotientAddGroup.mk c) → redToJ_S (surfaceTorus.T_to_S_Rv (horizDivA vHit) b_Rv) = T_to_S_J (QuotientAddGroup.mk U.eval_c)
+  ptJOf : C_Kv vHit → (AlgebraicGeometry.Spec ↧(FractionRing dvr.R) ⟶ 𝒞)
+  ptJOf_comm : ∀ cv : C_Kv vHit, ptJOf cv ≫ cMap = dvr.specFracToU
+  pullbackR : ∀ (ptR : AlgebraicGeometry.Spec ↧dvr.R ⟶ 𝒞), ptR ≫ cMap = dvr.specToU → H1_C_S →+ H1_R_S
+  pullbackJ : ∀ (ptJ : AlgebraicGeometry.Spec ↧(FractionRing dvr.R) ⟶ 𝒞), ptJ ≫ cMap = dvr.specFracToU → H1_C_S →+ H1_J_S
+  pullback_compat : ∀ (ptR : AlgebraicGeometry.Spec ↧dvr.R ⟶ 𝒞) (hR : ptR ≫ cMap = dvr.specToU) (z : H1_C_S), intToLoc_RS (pullbackR ptR hR z) = pullbackJ (AlgebraicGeometry.Spec.map (CommRingCat.ofHom (algebraMap dvr.R (FractionRing dvr.R))) ≫ ptR) (by rw [CategoryTheory.Category.assoc, hR]; rfl) z
+  redToJ_eval_compat : ∀ cv : C_Kv vHit, redToJ_S (eval_z_Rv vHit cv) = pullbackJ (ptJOf cv) (ptJOf_comm cv) zCover
 structure FiniteChoicesData where
   dimU : ℕ
   trdeg_k : ℕ
@@ -855,10 +854,8 @@ structure FiniteChoicesData where
   [instFiniteCKv : ∀ v, Finite (C_Kv v)]
   eval_z : ∀ v, C_Kv v → H1_Kv_S v
   higherDim : 2 ≤ dimU → Σ' (HD : SemiabelianHyperplaneData.{u}) (e : H1_K_S ≃+ HD.H1_K_S) (vD : Divisors) (projD : H1_Kv_S vD →+ HD.H1_Kv_S HD.divD), (∀ a, (∀ v, ∃ c : C_Kv v, loc v a = eval_z v c) → e a ∈ HD.integralS) ∧ (∀ a, HD.loc_S HD.divD (e a) = projD (loc vD a))
-  curveCase : dimU = 1 → Σ' (abelianExt : AbelianExtendData.{u}) (abelianPt : AbelianPointSpecData.{u}) (hUA : abelianExt.H1_U_A ≃+ abelianPt.H1_U_A) (v0 : Divisors) (S_to_A : H1_K_S →+ abelianExt.H1_K_A) (spA_vals : C_Kv v0 → abelianPt.H1_kc_Ac) (surfaceTorus : SemiabelianHyperplaneData.{u}) (eS : H1_K_S ≃+ surfaceTorus.H1_K_S) (vH : Divisors) (T_to_S_vH : surfaceTorus.torusU.H1_Kv_T (surfaceTorus.divEquiv surfaceTorus.divD) →+ H1_Kv_S vH) (horizDivA : Divisors → surfaceTorus.abelianExt.Divisors) (VertPrimes : Type u) (_ : Nonempty VertPrimes)
-       (vertDiv : VertPrimes → surfaceTorus.torusU.Divisors), (∀ a, (∀ v, ∃ c : C_Kv v, loc v a = eval_z v c) → abelianExt.IsIntegral (S_to_A a) ∧ ∀ u : abelianExt.H1_U_A, abelianExt.toGeneric u = S_to_A a → ∃ c : C_Kv v0, abelianPt.sp_c (hUA u) = spA_vals c) ∧ (∀ s : H1_K_S, S_to_A s = 0 → surfaceTorus.S_to_A (eS s) = 0) ∧ (∀ t, T_to_S_vH (surfaceTorus.torusU.loc_T (surfaceTorus.divEquiv surfaceTorus.divD) t) = loc vH (eS.symm (surfaceTorus.T_to_S t))) ∧ (∀ d, T_to_S_vH d = 0 → ∃ x : surfaceTorus.A_RD, surfaceTorus.connect_AD x = d) ∧ (∀ w : surfaceTorus.torusU.Divisors,
-        (∃ v : Divisors, surfaceTorus.divEquiv (horizDivA v) = w) ∨ (∃ s : VertPrimes, vertDiv s = w)) ∧ (∀ a, (∀ v, ∃ c : C_Kv v, loc v a = eval_z v c) → ∀ v : Divisors, ∃ z : surfaceTorus.H1_Rv_S (horizDivA v), surfaceTorus.intToLoc_S (horizDivA v) z = surfaceTorus.loc_S (horizDivA v) (eS a)) ∧ (∀ a₁ a₂ (c : Cocycle1 surfaceTorus.torusU.F surfaceTorus.torusU.M_L), (∀ v, ∃ c₁ : C_Kv v, loc v a₁ = eval_z v c₁) → (∀ v, ∃ c₂ : C_Kv v, loc v a₂ = eval_z v c₂) → S_to_A a₁ = S_to_A a₂ → surfaceTorus.T_to_S (QuotientAddGroup.mk c) = eS (a₁ - a₂) →
-        ∀ s : VertPrimes, Nonempty (VerticalDVRTestData surfaceTorus (vertDiv s) c))
+  curveCase : dimU = 1 → Σ' (abelianExt : AbelianExtendData.{u}) (abelianPt : AbelianPointSpecData.{u}) (hUA : abelianExt.H1_U_A ≃+ abelianPt.H1_U_A) (v0 : Divisors) (S_to_A : H1_K_S →+ abelianExt.H1_K_A) (spA_vals : C_Kv v0 → abelianPt.H1_kc_Ac) (surfaceTorus : SemiabelianHyperplaneData.{u}) (spread : SurfaceSpreadData.{u}) (eS : H1_K_S ≃+ surfaceTorus.H1_K_S) (vH : Divisors) (T_to_S_vH : surfaceTorus.torusU.H1_Kv_T (surfaceTorus.divEquiv surfaceTorus.divD) →+ H1_Kv_S vH) (horizDivA : Divisors → surfaceTorus.abelianExt.Divisors) (loc_horiz_compat : ∀ v : Divisors, H1_Kv_S v →+ surfaceTorus.H1_Kv_S (horizDivA v)) (eval_z_Rv : ∀ v : Divisors, C_Kv v → surfaceTorus.H1_Rv_S (horizDivA v)) (VertPrimes : Type u) (_ : Nonempty VertPrimes) (vertDiv : VertPrimes → surfaceTorus.torusU.Divisors), (∀ a, (∀ v, ∃ c : C_Kv v, loc v a = eval_z v c) → abelianExt.IsIntegral (S_to_A a) ∧ ∀ u : abelianExt.H1_U_A, abelianExt.toGeneric u = S_to_A a → ∃ c : C_Kv v0, abelianPt.sp_c (hUA u) = spA_vals c) ∧ (∀ s : H1_K_S, S_to_A s = 0 → surfaceTorus.S_to_A (eS s) = 0) ∧ (∀ t, T_to_S_vH (surfaceTorus.torusU.loc_T (surfaceTorus.divEquiv surfaceTorus.divD) t) = loc vH (eS.symm (surfaceTorus.T_to_S t))) ∧ (∀ d, T_to_S_vH d = 0 → ∃ x : surfaceTorus.A_RD, surfaceTorus.connect_AD x = d) ∧ (∀ w : surfaceTorus.torusU.Divisors, (∃ v : Divisors, surfaceTorus.divEquiv (horizDivA v) = w) ∨ (∃ s : VertPrimes, vertDiv s = w)) ∧ (∀ v a, loc_horiz_compat v (loc v a) = surfaceTorus.loc_S (horizDivA v) (eS a)) ∧ (∀ v (cv : C_Kv v), surfaceTorus.intToLoc_S (horizDivA v) (eval_z_Rv v cv) = loc_horiz_compat v (eval_z v cv)) ∧ (∀ a₁ a₂ (c : Cocycle1 surfaceTorus.torusU.F surfaceTorus.torusU.M_L), (∀ v, ∃ c₁ : C_Kv v, loc v a₁ = eval_z v c₁) → (∀ v, ∃ c₂ : C_Kv v, loc v a₂ = eval_z v c₂) → S_to_A a₁ = S_to_A a₂ → surfaceTorus.T_to_S (QuotientAddGroup.mk c) = eS (a₁ - a₂) → ∀ s : VertPrimes, Nonempty (Σ' (sPt : spread.surf.base.B) (y : spread.surf.𝒰) (hy : spread.surf.toB y = sPt) (dvr : SurfaceSpreading.RelativeEtaleCoordinateDVR spread.surf sPt y hy) (vHit : Divisors) (U : VerticalDVRSharedUnifData surfaceTorus (vertDiv s) c), VerticalDVRSchemeData C_Kv surfaceTorus horizDivA eval_z_Rv (vertDiv s) c spread.cMap dvr vHit U (SurfaceSpreading.groupSchemeEtaleH1Over dvr.specToU spread.ext.S) (SurfaceSpreading.groupSchemeEtaleH1Over dvr.specFracToU spread.ext.S) (SurfaceSpreading.groupSchemeEtaleH1Over dvr.specToU spread.ext.A) (SurfaceSpreading.groupSchemeEtaleH1Over dvr.specFracToU spread.ext.A) (SurfaceSpreading.groupSchemeEtaleH1Over spread.cMap spread.ext.S) spread.zCover))
+end SurfaceSpreadWiring
 attribute [instance] FiniteChoicesData.instAddKS FiniteChoicesData.instAddKvS FiniteChoicesData.instFiniteCKv
 structure FiniteComponentShaInput (H1_K_C : Type u) (base_C : H1_K_C)
     {Divisors : Type u} (H1_Kv_C : Divisors → Type u) (base_Kv_C : ∀ v, H1_Kv_C v) (loc_C : ∀ v, H1_K_C → H1_Kv_C v) where
@@ -912,11 +909,7 @@ structure MainVarietyContext where
           let pb := C.pullbackCover L₀ hGal₀ hReg₀
           Σ' (T : AbelianNormTorus) (eH : NormQuotient C.K pb.L ≃* solvH1 (torusAsSolvable T)) (eLoc : ∀ v : solvDiv, ((pb.placeData (placeEmbed v)).Kvˣ ⧸ productNormSubgroup (pb.placeData (placeEmbed v))) ≃* solvLocH1 (torusAsSolvable T) v), ∀ (v : solvDiv) (x : NormQuotient C.K pb.L), solvLoc (torusAsSolvable T) v (eH x) = eLoc v (torusLocalizationHom pb.placeData x (placeEmbed v))
 attribute [instance] SolvableGroupData.instNonemptyDivisors MainVarietyContext.instNonemptySolvGroup MainVarietyContext.instNonemptySolvDiv MainVarietyContext.instNonemptyTorus MainVarietyContext.torusH1CommGroup MainVarietyContext.torusLocCommGroup
-def MainVarietyContext.torusShaSubgroup (X : MainVarietyContext.{u}) (T : X.AbelianNormTorus) : Subgroup (X.solvH1 (X.torusAsSolvable T)) where
-  carrier := { x | ∀ v, X.solvLoc (X.torusAsSolvable T) v x = X.solvLoc (X.torusAsSolvable T) v (X.solvBase (X.torusAsSolvable T)) }
-  one_mem' := fun v => by rw [X.torusBase_one T]
-  mul_mem' := fun {a b} ha hb v => by rw [X.torusLoc_mul T v a b, ha v, hb v, X.torusBase_one T, X.torusLoc_one T v, mul_one]
-  inv_mem' := fun {a} ha v => by have h1 : X.solvLoc (X.torusAsSolvable T) v a * X.solvLoc (X.torusAsSolvable T) v a⁻¹ = 1 := (by rw [← X.torusLoc_mul T v a a⁻¹, mul_inv_cancel, X.torusLoc_one T v]); rw [ha v, X.torusBase_one T, X.torusLoc_one T v, one_mul] at h1; rw [X.torusBase_one T, X.torusLoc_one T v]; exact h1
+def MainVarietyContext.torusShaSubgroup (X : MainVarietyContext.{u}) (T : X.AbelianNormTorus) : Subgroup (X.solvH1 (X.torusAsSolvable T)) := { carrier := { x | ∀ v, X.solvLoc (X.torusAsSolvable T) v x = X.solvLoc (X.torusAsSolvable T) v (X.solvBase (X.torusAsSolvable T)) }, one_mem' := fun v => by rw [X.torusBase_one T], mul_mem' := fun {a b} ha hb v => by rw [X.torusLoc_mul T v a b, ha v, hb v, X.torusBase_one T, X.torusLoc_one T v, mul_one], inv_mem' := fun {a} ha v => by have h1 : X.solvLoc (X.torusAsSolvable T) v a * X.solvLoc (X.torusAsSolvable T) v a⁻¹ = 1 := (by rw [← X.torusLoc_mul T v a a⁻¹, mul_inv_cancel, X.torusLoc_one T v]); rw [ha v, X.torusBase_one T, X.torusLoc_one T v, one_mul] at h1; rw [X.torusBase_one T, X.torusLoc_one T v]; exact h1 }
 @[instance_reducible]
 def MainVarietyContext.torusShaCommGroup (X : MainVarietyContext.{u}) (T : X.AbelianNormTorus) : CommGroup { x : X.solvH1 (X.torusAsSolvable T) // ∀ v, X.solvLoc (X.torusAsSolvable T) v x = X.solvLoc (X.torusAsSolvable T) v (X.solvBase (X.torusAsSolvable T)) } := (X.torusShaSubgroup T).toCommGroup
 attribute [instance] MainVarietyContext.torusShaCommGroup

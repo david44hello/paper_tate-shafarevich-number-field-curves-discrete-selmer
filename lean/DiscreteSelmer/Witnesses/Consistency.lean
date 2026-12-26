@@ -7,6 +7,7 @@ You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2
 module
 
 public import DiscreteSelmer.Defs.Core
+public import DiscreteSelmer.Witnesses.SurfaceExamples
 public import Mathlib.RingTheory.AdicCompletion.Completeness
 public import Mathlib.RingTheory.DedekindDomain.Dvr
 public import Mathlib.RingTheory.LaurentSeries
@@ -454,7 +455,7 @@ noncomputable abbrev witness_SemiabelianHyperplaneData : SemiabelianHyperplaneDa
   S_to_A_loc_compat := fun _ _ => rfl
   S_to_A_int_compat := fun _ _ => rfl
   exact_TSA_Rv := fun _ z hz => ⟨0, hz.symm⟩
-  proper_connect_int := fun v d _ => ⟨0, (map_zero _).trans (witness_H1_Kv_T_eq_zero v d).symm⟩
+  proper_connect_int := fun v d _ => ⟨0, (map_zero _).trans (witness_H1_Kv_T_eq_zero v d).symm, rfl⟩
   A_RD := ℤ
   A_D_kD := ℤ
   red_AD := AddMonoidHom.id ℤ
@@ -477,48 +478,98 @@ noncomputable def witness_SemiabelianGeneralHyperplaneData : SemiabelianGeneralH
   ambientEquiv := fun _ _ => AddEquiv.refl _
   ambientIntegral := fun _ _ _ hs => hs
 
-/-- Witness for `VerticalDVRTestData` at any cocycle `c` over `witness_SemiabelianHyperplaneData`. -/
-noncomputable def witness_VerticalDVRTestData (s : witness_SemiabelianHyperplaneData.torusU.Divisors)
+/-- Witness for `VerticalDVRSharedUnifData` at any cocycle `c` over `witness_SemiabelianHyperplaneData`. -/
+noncomputable def witness_VerticalDVRSharedUnifData (s : witness_SemiabelianHyperplaneData.torusU.Divisors)
     (c : @Cocycle1 witness_SemiabelianHyperplaneData.torusU.F
       witness_SemiabelianHyperplaneData.torusU.M_L _ _
       witness_SemiabelianHyperplaneData.torusU.instActML) :
-    VerticalDVRTestData.{0} witness_SemiabelianHyperplaneData s c where
+    VerticalDVRSharedUnifData.{0} witness_SemiabelianHyperplaneData s c where
   M_Rhat := ℤ
   instActMRhat := trivialDistribAction _ _
-  M_Jhat := ℤ
+  M_Jhat := ℤ × ℤ
   instActMJhat := trivialDistribAction _ _
-  i_RJ := AddMonoidHom.id ℤ
+  i_RJ := AddMonoidHom.inl ℤ ℤ
   i_RJ_eqv := fun _ _ => rfl
-  i_RJ_inj := Function.injective_id
-  val_J := 0
+  i_RJ_inj := fun _ _ h => congrArg Prod.fst h
+  val_J := AddMonoidHom.snd ℤ ℤ
   val_J_eqv := fun _ _ => rfl
-  exact_RJM := fun x => ⟨fun _ => ⟨x, rfl⟩, fun _ => rfl⟩
+  exact_RJM := fun x => ⟨fun hx => ⟨x.1, Prod.ext rfl hx.symm⟩, fun ⟨_, hu⟩ => by rw [← hu]; rfl⟩
   eval_c := 0
-  cocycle_unif_split := fun _ => ⟨0, 0, (add_zero 0).symm, rfl⟩
-  H1_R_S := ZMod 2
-  H1_J_S := ZMod 2
-  H1_R_A := ZMod 2
-  H1_J_A := ZMod 2
-  intToLoc_RS := AddMonoidHom.id (ZMod 2)
-  intToLoc_RA := AddMonoidHom.id (ZMod 2)
-  intToLoc_RA_inj := Function.injective_id
+  RegularUnitsNearY := ℤ
+  regToRw := AddMonoidHom.id ℤ
+  regToRhat := AddMonoidHom.id ℤ
+  unifSplit_Lw := AddMonoidHom.inr ℤ ℤ
+  val_unifSplit_Lw := fun _ => rfl
+  unifSplit_J := AddMonoidHom.inr ℤ ℤ
+  val_unifSplit_J := fun _ => rfl
+  cocycle_shared_unif := fun h => by
+    have hzero : c.1 (h : witness_SemiabelianHyperplaneData.torusU.F) = 0 := by
+      have h1 : c.1 (1 : witness_SemiabelianHyperplaneData.torusU.F) = 0 := by
+        have hmul := c.2 (1 : witness_SemiabelianHyperplaneData.torusU.F) 1
+        rw [one_mul] at hmul
+        change c.1 1 = c.1 1 + c.1 1 at hmul
+        linarith
+      have hsq := c.2 (h : witness_SemiabelianHyperplaneData.torusU.F) h
+      rw [zmod2_mul_self h.1, h1] at hsq
+      change (0 : ℤ) = c.1 h.1 + c.1 h.1 at hsq
+      linarith
+    exact ⟨0, 0, by
+      change (c.1 h.1, (0 : ℤ)) = ((0 : ℤ), 0) + (0, 0)
+      rw [hzero]
+      rfl, rfl⟩
+
+/-- Witness for `VerticalDVRSchemeData` using the genuine scheme-level
+`exampleSurfaceSpreadData` and `exampleRelativeEtaleDVR`. -/
+noncomputable def witness_VerticalDVRSchemeData (s : witness_SemiabelianHyperplaneData.torusU.Divisors)
+    (c : @Cocycle1 witness_SemiabelianHyperplaneData.torusU.F
+      witness_SemiabelianHyperplaneData.torusU.M_L _ _
+      witness_SemiabelianHyperplaneData.torusU.instActML) :
+    VerticalDVRSchemeData.{0} (fun _ : PUnit => ZMod 2) witness_SemiabelianHyperplaneData
+      (fun _ => PUnit.unit) (fun _ x => x) s c
+      SurfaceExamples.exampleSurfaceSpreadData.cMap
+      SurfaceExamples.exampleRelativeEtaleDVR PUnit.unit
+      (witness_VerticalDVRSharedUnifData s c)
+      (SurfaceSpreading.groupSchemeEtaleH1Over SurfaceExamples.exampleRelativeEtaleDVR.specToU
+        SurfaceExamples.exampleSurfaceSpreadData.ext.S)
+      (SurfaceSpreading.groupSchemeEtaleH1Over SurfaceExamples.exampleRelativeEtaleDVR.specFracToU
+        SurfaceExamples.exampleSurfaceSpreadData.ext.S)
+      (SurfaceSpreading.groupSchemeEtaleH1Over SurfaceExamples.exampleRelativeEtaleDVR.specToU
+        SurfaceExamples.exampleSurfaceSpreadData.ext.A)
+      (SurfaceSpreading.groupSchemeEtaleH1Over SurfaceExamples.exampleRelativeEtaleDVR.specFracToU
+        SurfaceExamples.exampleSurfaceSpreadData.ext.A)
+      (SurfaceSpreading.groupSchemeEtaleH1Over SurfaceExamples.exampleSurfaceSpreadData.cMap
+        SurfaceExamples.exampleSurfaceSpreadData.ext.S)
+      SurfaceExamples.exampleSurfaceSpreadData.zCover where
+  intToLoc_RS := 0
+  intToLoc_RA := 0
+  intToLoc_RA_inj := fun a b _ =>
+    (SurfaceExamples.subsingleton_groupSchemeEtaleH1Over_unit
+      SurfaceExamples.exampleRelativeEtaleDVR.specToU).elim a b
   T_to_S_J := 0
   T_to_S_R := 0
-  S_to_A_J := AddMonoidHom.id (ZMod 2)
-  S_to_A_R := AddMonoidHom.id (ZMod 2)
+  S_to_A_J := 0
+  S_to_A_R := 0
   T_to_S_RJ_compat := fun _ => rfl
   S_to_A_RJ_compat := fun _ => rfl
-  exact_TSA_R := fun z hz => ⟨0, hz.symm⟩
+  S_to_A_T_zero_J := fun _ => rfl
+  exact_TSA_R := fun z _ => ⟨0,
+    (SurfaceExamples.subsingleton_groupSchemeEtaleH1Over_unit
+      SurfaceExamples.exampleRelativeEtaleDVR.specToU).elim _ z⟩
   proper_connect_R := fun d _ => ⟨0, by
     rw [map_zero]
-    let _ : DistribMulAction
-      (MulAction.stabilizer witness_TorusDivisorModuleData.F
-        (witness_TorusDivisorModuleData.primeAbove s)) ℤ := trivialDistribAction _ _
-    exact (groupH1_trivial_exp2_eq_zero (fun _ _ => rfl)
+    exact (@groupH1_trivial_exp2_eq_zero _ _ _ _ (witness_VerticalDVRSharedUnifData s c).instActMJhat
+      (fun _ _ => rfl)
       (fun g => Subtype.ext (zmod2_mul_self g.1))
-      (fun a ha => by linarith) d).symm⟩
-  S_img_integral_R := ⟨0, rfl⟩
-  S_img_A_zero_J := rfl
+      (fun a ha => Prod.ext (by have h := congrArg Prod.fst ha; change a.1 + a.1 = 0 at h; change a.1 = 0; linarith)
+        (by have h := congrArg Prod.snd ha; change a.2 + a.2 = 0 at h; change a.2 = 0; linarith)) d).symm⟩
+  redToJ_S := 0
+  redToJ_T_compat := fun _ _ => rfl
+  ptJOf := fun _ => SurfaceExamples.exampleRelativeEtaleDVR.specFracToU
+  ptJOf_comm := fun _ => CategoryTheory.Category.comp_id _
+  pullbackR := fun _ _ => 0
+  pullbackJ := fun _ _ => 0
+  pullback_compat := fun _ _ _ => rfl
+  redToJ_eval_compat := fun _ => rfl
 
 /-- Witness for `FiniteChoicesData` (`dimU = 2` branch). -/
 noncomputable abbrev witness_FiniteChoicesData : FiniteChoicesData.{0} where
@@ -553,15 +604,20 @@ noncomputable def witness_FiniteChoicesData_curve : FiniteChoicesData.{0} where
   curveCase := fun _ =>
     ⟨witness_AbelianExtendData, witness_AbelianPointSpecData, AddEquiv.refl _,
       PUnit.unit, AddMonoidHom.id (ZMod 2), fun _ => 0, witness_SemiabelianHyperplaneData,
-      AddEquiv.refl (ZMod 2), PUnit.unit, 0, fun _ => PUnit.unit, PUnit, ⟨PUnit.unit⟩,
+      SurfaceExamples.exampleSurfaceSpreadData, AddEquiv.refl (ZMod 2), PUnit.unit, 0,
+      fun _ => PUnit.unit, fun _ => AddMonoidHom.id (ZMod 2), fun _ x => x, PUnit, ⟨PUnit.unit⟩,
       fun _ => PUnit.unit,
       fun a _ => ⟨fun _ => ⟨a, rfl⟩, fun _ _ => ⟨0, rfl⟩⟩,
       fun _ hs => hs,
       fun _ => rfl,
       fun d _ => witness_SemiabelianHyperplaneData.locD_T_in_connect d rfl,
       fun w => Or.inl ⟨PUnit.unit, Subsingleton.elim _ w⟩,
-      fun a _ _ => ⟨a, rfl⟩,
-      fun _ _ c _ _ _ _ _ => ⟨witness_VerticalDVRTestData PUnit.unit c⟩⟩
+      fun _ _ => rfl,
+      fun _ _ => rfl,
+      fun _ _ c _ _ _ _ _ =>
+        ⟨⟨_, _, _, SurfaceExamples.exampleRelativeEtaleDVR, PUnit.unit,
+          witness_VerticalDVRSharedUnifData PUnit.unit c,
+          witness_VerticalDVRSchemeData PUnit.unit c⟩⟩⟩
 
 /-- Witness for `FiniteComponentShaInput` (`PUnit` trivial component cohomology). -/
 def witness_FiniteComponentShaInput :

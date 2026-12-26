@@ -17,7 +17,9 @@ Let $K$ be the function field of a smooth geometrically integral variety of posi
 
 ## Formalization Status
 
-Partial Lean 4 (`v4.35.0`) formalization (full main theorems forthcoming): 23 checked statements (5 unconditional algebraic cores and 18 conditional algebraic, valuation-theoretic, and cohomological deductions) for version 1 of the paper, given cited external literature results and stated arithmetic-geometric input structures; see [`lean/README.md`](lean/README.md).
+Partial Lean 4 (`v4.35.0`) formalization (checked by Lean 4 and `nanoda 0.4.32`; statements compared with `lake comparator`): 23 checked statements (5 unconditional algebraic cores and 18 conditional algebraic, valuation-theoretic, and cohomological deductions) covering Theorems 1.1, 1.2, 3.1, and 4.4, Propositions 2.4, 4.2, and 4.3, Lemmas 2.1, 2.2, 2.3, 3.2, 3.3, and 4.1, Corollary 3.4, the Section 2 torus examples, and the discrete Selmer conjecture of version 1 of the paper, conditional on cited external literature results and six own-paper proof families packaged in the typed arithmetic-geometric input structures (Section 2 local/Kummer/branch setups, Section 3 Brauer/extension/specialization setups, and Section 4 divisor/hyperplane/surface-spreading/solvable setups); see [`lean/README.md`](lean/README.md).
+
+Lean 4 source: https://github.com/david44hello/paper_tate-shafarevich-number-field-curves-discrete-selmer/tree/main/lean
 
 ## Building the Paper
 

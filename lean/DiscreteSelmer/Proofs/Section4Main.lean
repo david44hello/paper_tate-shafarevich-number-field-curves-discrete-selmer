@@ -35,55 +35,114 @@ Proves:
 /-! ## Vertical Valuation Comparison & Proof of Proposition 4.3 (`hi:choices`) -/
 
 /-- Vertical local integrality from `VerticalDVRTestData` for a cocycle `c` at vertical prime `s`:
-at a vertical prime `s`, proves:
-1. DVR torus lifting over `R` kills `val_J [eval_c]`;
-2. supplied entrywise valuation comparison gives `val_Lw_* (loc_T [c]) = val_J_* [eval_c] = 0`;
-3. the proved cohomological criterion for the supplied equivariantly split valuation sequence
-   gives local integrality of `[c]` at `s`. -/
+1. Proves horizontal integral lift `b_Rv` at `V.vHit` and deduces the reduction identity
+   `T_to_S_Rv b_Rv = eval_z_Rv c₁ - eval_z_Rv c₂` in `H¹(R_v, S)` via proved
+   `semiabelian_intToLoc_S_inj` (`H¹(R_v, S) ↪ H¹(K_v, S)`);
+2. Extends both `Frac(R)`-points `ptJOf c₁, ptJOf c₂` of the finite cover `spread.𝒞 → 𝒰` to
+   `Spec dvr.R`-points via proved `SurfaceSpreading.valuative_extend_over_dvr` (closing EGA II
+   Thm. 7.3.8 / Stacks 0BX5), proving `R`-integrality of `T_to_S_J [eval_c]`;
+3. Runs DVR torus lifting over `dvr.R` to kill `val_J [eval_c]`;
+4. Proves entrywise valuation equality `val_Lw (loc_ML (c h)) = val_J (eval_c h)` from the
+   shared-uniformizer factorization `cocycle_shared_unif`;
+5. Applies `torus_local_integral_iff_val_zero` to conclude local torus integrality at `s`. -/
 theorem vertical_local_integral_of_dvr_test
+    {Divisors : Type u} {C_Kv : Divisors → Type u}
     {surfaceTorus : SemiabelianHyperplaneData.{u}}
+    {horizDivA : Divisors → surfaceTorus.abelianExt.Divisors}
+    {eval_z_Rv : ∀ v : Divisors, C_Kv v → surfaceTorus.H1_Rv_S (horizDivA v)}
     {s : surfaceTorus.torusU.Divisors}
     {c : Cocycle1 surfaceTorus.torusU.F surfaceTorus.torusU.M_L}
-    (V : VerticalDVRTestData.{u} surfaceTorus s c) :
+    {k₀ : Type u} [Field k₀]
+    {surf : SurfaceSpreading.SmoothQuasiProjectiveSurfaceOverCurve.{u} k₀}
+    {𝒞 : AlgebraicGeometry.Scheme.{u}} {cMap : Quiver.Hom 𝒞 surf.𝒰}
+    [AlgebraicGeometry.IsFinite cMap]
+    {sPt : surf.base.B} {y : surf.𝒰} {hy : surf.toB y = sPt}
+    (dvr : SurfaceSpreading.RelativeEtaleCoordinateDVR surf sPt y hy)
+    (vHit : Divisors)
+    (U : VerticalDVRSharedUnifData.{u} surfaceTorus s c)
+    {H1_R_S H1_J_S H1_R_A H1_J_A H1_C_S : Type u}
+    [AddCommGroup H1_R_S] [AddCommGroup H1_J_S] [AddCommGroup H1_R_A] [AddCommGroup H1_J_A]
+    [AddCommGroup H1_C_S] {zCover : H1_C_S}
+    (V : VerticalDVRSchemeData.{u} C_Kv surfaceTorus horizDivA eval_z_Rv s c cMap dvr vHit U
+      H1_R_S H1_J_S H1_R_A H1_J_A H1_C_S zCover)
+    (c₁ c₂ : C_Kv vHit)
+    (hdiff_int :
+      surfaceTorus.intToLoc_S (horizDivA vHit) (eval_z_Rv vHit c₁ - eval_z_Rv vHit c₂) =
+        surfaceTorus.loc_S (horizDivA vHit) (surfaceTorus.T_to_S (QuotientAddGroup.mk c)))
+    (hA0 : surfaceTorus.S_to_A (surfaceTorus.T_to_S (QuotientAddGroup.mk c)) = 0) :
     ∃ z : surfaceTorus.torusU.H1_Rv_T s,
       surfaceTorus.torusU.intToLoc_T s z = surfaceTorus.torusU.loc_T s (QuotientAddGroup.mk c) := by
   let Hs := MulAction.stabilizer surfaceTorus.torusU.F (surfaceTorus.torusU.primeAbove s)
-  -- Step 1: DVR torus lifting over R shows [eval_c] ∈ im(i_RJ_*), hence val_J_* [eval_c] = 0
-  rcases V.S_img_integral_R with ⟨zR, hzR⟩
+  -- Step 1: Horizontal integral lift at vHit + proved H¹(R_v, S) ↪ H¹(K_v, S) reduction identity
+  rcases semiabelian_lift_integral_at surfaceTorus (horizDivA vHit) (QuotientAddGroup.mk c)
+    ⟨eval_z_Rv vHit c₁ - eval_z_Rv vHit c₂, hdiff_int⟩ hA0 with ⟨b_Rv, hb_Rv⟩
+  have hRv_eq : surfaceTorus.T_to_S_Rv (horizDivA vHit) b_Rv =
+      eval_z_Rv vHit c₁ - eval_z_Rv vHit c₂ := by
+    apply semiabelian_intToLoc_S_inj surfaceTorus (horizDivA vHit)
+    rw [← surfaceTorus.T_to_S_int_compat (horizDivA vHit) b_Rv, hb_Rv,
+      surfaceTorus.T_to_S_loc_compat (horizDivA vHit) (QuotientAddGroup.mk c), hdiff_int]
+  have hJ_eq : V.T_to_S_J (QuotientAddGroup.mk U.eval_c) =
+      V.pullbackJ (V.ptJOf c₁) (V.ptJOf_comm c₁) zCover -
+      V.pullbackJ (V.ptJOf c₂) (V.ptJOf_comm c₂) zCover := by
+    rw [← V.redToJ_T_compat b_Rv hb_Rv, hRv_eq, map_sub,
+      V.redToJ_eval_compat c₁, V.redToJ_eval_compat c₂]
+  -- Step 2: Extend both Frac(R)-points of 𝒞 to Spec dvr.R via proved valuative_extend_over_dvr
+  obtain ⟨ptR₁, ⟨h1J, h1U⟩, _⟩ :=
+    SurfaceSpreading.valuative_extend_over_dvr dvr cMap (V.ptJOf c₁) (V.ptJOf_comm c₁)
+  obtain ⟨ptR₂, ⟨h2J, h2U⟩, _⟩ :=
+    SurfaceSpreading.valuative_extend_over_dvr dvr cMap (V.ptJOf c₂) (V.ptJOf_comm c₂)
+  have hpbJ_congr :
+      ∀ {p₁ p₂ : Quiver.Hom (AlgebraicGeometry.Spec ↧(FractionRing dvr.R)) 𝒞}
+        (hp : p₁ = p₂) (hc₁ : CategoryTheory.CategoryStruct.comp p₁ cMap = dvr.specFracToU)
+        (hc₂ : CategoryTheory.CategoryStruct.comp p₂ cMap = dvr.specFracToU)
+        (z : H1_C_S),
+        V.pullbackJ p₁ hc₁ z = V.pullbackJ p₂ hc₂ z := by
+    rintro p _ rfl _ _ _
+    rfl
+  let zR := V.pullbackR ptR₁ h1U zCover - V.pullbackR ptR₂ h2U zCover
+  have hzR : V.intToLoc_RS zR = V.T_to_S_J (QuotientAddGroup.mk U.eval_c) := by
+    dsimp only [zR]
+    rw [map_sub, V.pullback_compat ptR₁ h1U zCover, V.pullback_compat ptR₂ h2U zCover,
+      hpbJ_congr h1J _ (V.ptJOf_comm c₁) zCover,
+      hpbJ_congr h2J _ (V.ptJOf_comm c₂) zCover, ← hJ_eq]
+  -- Step 3: DVR torus lifting over dvr.R shows [eval_c] ∈ im(i_RJ_*), hence val_J_* [eval_c] = 0
   have hAzR : V.S_to_A_R zR = 0 := by
     apply V.intToLoc_RA_inj
-    rw [map_zero, ← V.S_to_A_RJ_compat zR, hzR, V.S_img_A_zero_J]
+    rw [map_zero, ← V.S_to_A_RJ_compat zR, hzR, V.S_to_A_T_zero_J]
   rcases V.exact_TSA_R zR hAzR with ⟨w₁, hw₁⟩
-  have hdiff : V.T_to_S_J (QuotientAddGroup.mk V.eval_c - groupH1Map V.i_RJ V.i_RJ_eqv w₁) = 0 := by
+  have hdiff : V.T_to_S_J (QuotientAddGroup.mk U.eval_c - groupH1Map U.i_RJ U.i_RJ_eqv w₁) = 0 := by
     rw [map_sub, V.T_to_S_RJ_compat, hw₁, hzR, sub_self]
   rcases V.proper_connect_R _ hdiff with ⟨w₂, hw₂⟩
-  have heval_int : groupH1Map V.i_RJ V.i_RJ_eqv (w₁ + w₂) = QuotientAddGroup.mk V.eval_c := by
+  have heval_int : groupH1Map U.i_RJ U.i_RJ_eqv (w₁ + w₂) = QuotientAddGroup.mk U.eval_c := by
     rw [map_add, hw₂]
     abel
-  have hvalJ_zero : groupH1Map V.val_J V.val_J_eqv (QuotientAddGroup.mk V.eval_c) = 0 := by
+  have hvalJ_zero : groupH1Map U.val_J U.val_J_eqv (QuotientAddGroup.mk U.eval_c) = 0 := by
     rw [← heval_int]
     refine QuotientAddGroup.induction_on (w₁ + w₂) fun d => ?_
-    change (QuotientAddGroup.mk (cocycle1Map V.val_J V.val_J_eqv (cocycle1Map V.i_RJ V.i_RJ_eqv d)) :
+    change (QuotientAddGroup.mk (cocycle1Map U.val_J U.val_J_eqv (cocycle1Map U.i_RJ U.i_RJ_eqv d)) :
       GroupH1 Hs surfaceTorus.torusU.M) = 0
     rw [QuotientAddGroup.eq_zero_iff]
     refine ⟨0, fun h => ?_⟩
-    change V.val_J (V.i_RJ (d.1 h)) = (h : surfaceTorus.torusU.F) • (0 : surfaceTorus.torusU.M) - 0
+    change U.val_J (U.i_RJ (d.1 h)) = (h : surfaceTorus.torusU.F) • (0 : surfaceTorus.torusU.M) - 0
     rw [smul_zero, sub_zero]
-    exact (V.exact_RJM (V.i_RJ (d.1 h))).2 ⟨d.1 h, rfl⟩
-  -- Step 2: Cocycle uniformizer split shows vertical valuation = val_J [eval_c] = 0
+    exact (U.exact_RJM (U.i_RJ (d.1 h))).2 ⟨d.1 h, rfl⟩
+  -- Step 4: Shared-uniformizer factorization proves vertical valuation = val_J [eval_c] = 0
   have hval_eq :
       groupH1Map (surfaceTorus.torusU.val_Lw s) (surfaceTorus.torusU.val_Lw_eqv s)
         (surfaceTorus.torusU.loc_T s (QuotientAddGroup.mk c)) =
-      groupH1Map V.val_J V.val_J_eqv (QuotientAddGroup.mk V.eval_c) := by
+      groupH1Map U.val_J U.val_J_eqv (QuotientAddGroup.mk U.eval_c) := by
     change QuotientAddGroup.mk _ = QuotientAddGroup.mk _
     congr 1
     apply Subtype.ext
     funext h
-    rcases V.cocycle_unif_split h with ⟨u, unif, hsplit, hunif⟩
+    rcases U.cocycle_shared_unif h with ⟨u, n, hloc, heval⟩
     change surfaceTorus.torusU.val_Lw s (surfaceTorus.torusU.loc_ML s (c.1 (h : surfaceTorus.torusU.F))) =
-      V.val_J (V.eval_c.1 h)
-    rw [hsplit, map_add, (V.exact_RJM (V.i_RJ u)).2 ⟨u, rfl⟩, zero_add, hunif]
-  -- Step 3: Apply proved cohomological criterion for the supplied equivariantly split valuation sequence
+      U.val_J (U.eval_c.1 h)
+    rw [hloc, heval, map_add, map_add,
+      (surfaceTorus.torusU.exact_RwLwM s (surfaceTorus.torusU.i_RwLw s (U.regToRw u))).2 ⟨U.regToRw u, rfl⟩,
+      (U.exact_RJM (U.i_RJ (U.regToRhat u))).2 ⟨U.regToRhat u, rfl⟩,
+      zero_add, zero_add, U.val_unifSplit_Lw n, U.val_unifSplit_J n]
+  -- Step 5: Apply proved cohomological criterion for the equivariantly split valuation sequence
   rw [torus_local_integral_iff_val_zero surfaceTorus.torusU s, hval_eq, hvalJ_zero]
 
 /-- Proof of **Proposition 4.3 (`hi:choices`)**. -/
@@ -114,9 +173,9 @@ theorem proof_prop_4_3_hi_choices (D : FiniteChoicesData.{u}) :
       have hpos := D.hdimU_pos
       omega
     rcases D.curveCase hdim1 with
-      ⟨abelianExt, abelianPt, hUA, v0, S_to_A, spA_vals, surfaceTorus, eS,
-       vH, T_to_S_vH, horizDivA, VertPrimes, _hVertNE, vertDiv,
-       hA_int_sp, hSA_compat, hT_vH_compat, hT_vH_ker, hDivCover, hHoriz_S_int, hVert_DVR⟩
+      ⟨abelianExt, abelianPt, hUA, v0, S_to_A, spA_vals, surfaceTorus, spread, eS,
+       vH, T_to_S_vH, horizDivA, loc_horiz_compat, eval_z_Rv, VertPrimes, _hVertNE, vertDiv,
+       hA_int_sp, hSA_compat, hT_vH_compat, hT_vH_ker, hDivCover, hLoc_horiz, hEval_int, hVert_DVR⟩
     have hsp_ker_fin : Finite abelianPt.sp_c.ker := proof_theorem_3_1_ab_point abelianPt
     have hA_img_fin : (S_to_A '' Sol).Finite := by
       have hspA_fin : (Set.range spA_vals).Finite := Set.finite_range spA_vals
@@ -166,17 +225,29 @@ theorem proof_prop_4_3_hi_choices (D : FiniteChoicesData.{u}) :
             have ht_int : t ∈ surfaceTorus.torusU.integralSubgroup := by
               intro w
               rcases hDivCover w with ⟨v, rfl⟩ | ⟨s, rfl⟩
-              · rcases hHoriz_S_int a.1 a.2.1 v with ⟨z₁, hz₁⟩
-                rcases hHoriz_S_int a₀ ha₀_sol v with ⟨z₂, hz₂⟩
+              · rcases a.2.1 v with ⟨c₁, hc₁⟩
+                rcases ha₀_sol v with ⟨c₂, hc₂⟩
                 have hS_int_diff : ∃ z : surfaceTorus.H1_Rv_S (horizDivA v),
                     surfaceTorus.intToLoc_S (horizDivA v) z =
                       surfaceTorus.loc_S (horizDivA v) (surfaceTorus.T_to_S t) :=
-                  ⟨z₁ - z₂, by rw [map_sub, hz₁, hz₂, ht_eq, map_sub, map_sub]⟩
+                  ⟨eval_z_Rv v c₁ - eval_z_Rv v c₂, by
+                    rw [map_sub, hEval_int v c₁, hEval_int v c₂, ← hc₁, ← hc₂,
+                      hLoc_horiz v a.1, hLoc_horiz v a₀, ht_eq, map_sub, map_sub]⟩
                 exact semiabelian_lift_integral_at surfaceTorus (horizDivA v) t
                   hS_int_diff (ht_eq.symm ▸ hA_surf)
               · rcases QuotientAddGroup.mk_surjective t with ⟨c, rfl⟩
-                rcases hVert_DVR a.1 a₀ c a.2.1 ha₀_sol a.2.2 ht_eq s with ⟨V⟩
-                exact vertical_local_integral_of_dvr_test V
+                rcases hVert_DVR a.1 a₀ c a.2.1 ha₀_sol a.2.2 ht_eq s with
+                  ⟨⟨_sPt, _y, _hy, dvr, vHit, U, V⟩⟩
+                rcases a.2.1 vHit with ⟨c₁, hc₁⟩
+                rcases ha₀_sol vHit with ⟨c₂, hc₂⟩
+                have hdiff_int :
+                    surfaceTorus.intToLoc_S (horizDivA vHit)
+                        (eval_z_Rv vHit c₁ - eval_z_Rv vHit c₂) =
+                      surfaceTorus.loc_S (horizDivA vHit)
+                        (surfaceTorus.T_to_S (QuotientAddGroup.mk c)) := by
+                  rw [map_sub, hEval_int vHit c₁, hEval_int vHit c₂, ← hc₁, ← hc₂,
+                    hLoc_horiz vHit a.1, hLoc_horiz vHit a₀, ht_eq, map_sub, map_sub]
+                exact vertical_local_integral_of_dvr_test dvr vHit U V c₁ c₂ hdiff_int (ht_eq.symm ▸ hA_surf)
             have ht_loc : surfaceTorus.torusU.loc_T (surfaceTorus.divEquiv surfaceTorus.divD) t ∈
                 T_to_S_vH ⁻¹' diffVals := by
               change T_to_S_vH (surfaceTorus.torusU.loc_T (surfaceTorus.divEquiv surfaceTorus.divD) t) ∈ diffVals

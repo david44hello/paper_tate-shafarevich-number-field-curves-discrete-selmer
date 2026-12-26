@@ -13,9 +13,10 @@ project:
     theorems and arithmetic-geometric setups not formalized in Mathlib (spreading out, Kummer radical
     existence, Riemann-Hurwitz pullback, Bertini, Hilbert irreducibility, Chevalley's theorem, and
     scheme/variety realization, documented in fidelity.divergences and WHAT_TO_READ.md) enter as explicit
-    typed input structures defined inside RegistryChallenge.lean and DiscreteSelmer/Defs/Core.lean; 21 of
-    the 26 input structures have kernel-verified consistency witnesses in
-    DiscreteSelmer/Witnesses/Consistency.lean.
+    typed input structures defined inside RegistryChallenge.lean,
+    DiscreteSelmer/Defs/SurfaceSpreading.lean, and DiscreteSelmer/Defs/Core.lean; 27 of the 32
+    structures have kernel-verified consistency witnesses in
+    DiscreteSelmer/Witnesses/SurfaceExamples.lean and DiscreteSelmer/Witnesses/Consistency.lean.
   authors: [Dave Goel]
   license: Apache-2.0
   responsible_maintainers: [Dave Goel]
@@ -129,16 +130,17 @@ sources:
   note: >-
     Classical Chevalley structure theorem for connected algebraic groups over characteristic-zero fields,
     passed as a typed input in SolvableGroupData.
-- title: "Elements de geometrie algebrique (EGA IV, 3e partie)"
+- title: "Elements de geometrie algebrique (EGA IV, 3e et 4e parties)"
   authors: [A. Grothendieck]
   id: 10.1007/BF02684343
   type: paper
   location: https://doi.org/10.1007/BF02684343
   relationship: background
   note: >-
-    Classical spreading out of smooth morphisms of finite presentation (§§8.8-8.10 / Thm. 8.10.5), passed
-    as typed inputs in VerticalSpreadingData (DVR pair (Rp, Sp)) and FiniteChoicesData (curve-to-surface
-    spreading).
+    Classical spreading out of smooth morphisms of finite presentation (EGA IV_3 Thm. 8.10.5 pp. 37-39
+    and Thm. 12.2.4 p. 183) and relative etale coordinates (EGA IV_4 Prop. 17.11.4 p. 79 / Stacks Tag
+    02GH), passed as typed inputs in VerticalSpreadingData, SurfaceSpreadData, and
+    RelativeEtaleCoordinateDVR / VerticalDVRSchemeData.
 coverage:
   scope: >-
     23 compared Lean 4 statements (5 unconditional algebraic cores and 18 conditional algebraic,
@@ -159,26 +161,25 @@ automation:
     tool_setup: "Written with the help of AI."
 fidelity:
   divergences: >-
-    This package formalizes 5 unconditional algebraic cores and 18 conditional algebraic,
-    valuation-theoretic, and cohomological deductions for version 1 of the paper rather than constructing
-    schemes, varieties, or algebraic groups in Mathlib; cited external theorems and arithmetic-geometric
-    setups enter as explicit typed input structures in RegistryChallenge.lean and
-    DiscreteSelmer/Defs/Core.lean. Mechanical checks (Lean 4 kernel, nanoda, and Comparator) verify that
+    Partial formalization: this package formalizes 5 unconditional algebraic cores
+    and 18 conditional algebraic, valuation-theoretic, and cohomological deductions for version 1 of the
+    paper, using genuine Mathlib schemes in DiscreteSelmer/Defs/SurfaceSpreading.lean for Proposition 4.3
+    while packaging cited external theorems and six families of steps of this paper's own proof as
+    explicit typed input structures in RegistryChallenge.lean, DiscreteSelmer/Defs/SurfaceSpreading.lean,
+    and DiscreteSelmer/Defs/Core.lean. Mechanical checks (Lean 4 kernel, nanoda, and Comparator) verify that
     the solution proves the exact 23 declarations in RegistryChallenge.lean from standard axioms;
     mathematical alignment with the paper depends on the following explicit scope boundaries:
     (1) Lemma 2.1 takes knot-group finiteness (knot_finite) alongside [CFT] and [FLN]; Lemma 2.2 takes
-    a supplied positive integer e_v modeling the ramification index, supplied automorphism inertiaGen
-    of order e_v (deriving e_v | m), and unit-norm reduction with exponent e_v (without IsFractionRing
-    Ow Lw); Lemma 2.3 takes the supplied spreading-out DVR pair (Rp, Sp) in VerticalSpreadingData and
-    proves in Lean dvrVal, surjectivity, ultrametricity, restriction to padicValRat p, and
-    n | nu_p(N_{L/K} x) (by writing x = u p^k in the upstairs DVR and computing nu_p(N_{L/K} x) = [L:K] * k);
+    supplied e_v > 0, inertiaGen of order e_v (deriving e_v | m), and unit-norm reduction with exponent
+    e_v (without IsFractionRing Ow Lw); Lemma 2.3 takes the supplied spreading-out DVR pair (Rp, Sp) in
+    VerticalSpreadingData and proves in Lean dvrVal, surjectivity, ultrametricity, restriction to
+    padicValRat p, and n | nu_p(N_{L/K} x) (via internal lemma nu_p(N_{L/K} x) = [L:K] * w_p(x));
     (2) Proposition 2.4 proves in Lean existence of four disjoint free Gal(F/k)-orbits, mod-m
     linear-factor independence in RatFunc F, Kummer quotient surjectivity, construction of
-    L_0 = fixedField(ker phi), and base-field regularity IsRegularOverBase k L_0, taking Kummer
-    radical extension existence over k(t), regular over F = k(zeta_m), with compatible constant
-    embeddings and Galois action (kummerOverLine), and Riemann-Hurwitz pullback restricted to regular
-    input covers (pullbackCover) as typed inputs in NumberFieldCurveData (geometric connectedness of
-    the returned L over k is not asserted in the conclusion); Example 1 (QSevenDimTorusData)
+    L_0 = fixedField(ker phi), and base-field regularity IsRegularOverBase k L_0, taking regular Kummer
+    radical extension existence with constant-action compatibility (kummerOverLine) and Riemann-Hurwitz
+    pullback restricted to regular covers (pullbackCover) as typed inputs in NumberFieldCurveData
+    (geometric connectedness of L is not asserted in the conclusion); Example 1 (QSevenDimTorusData)
     specifies L = Q(t)(r_0, r_1, r_2) (r_0^2 = t, r_1^2 = t - 9, r_2^2 = t - 25) and proves
     [L : Q(t)] = 8 from the radical presentation and local degree d | 4 for supplied branch factors of
     the four indicated kinds via Hensel's lemma given BranchLocalDVRData; Example 2
@@ -207,29 +208,35 @@ fidelity:
     H1_K_S and integralS with one-directional transfer ambientIntegral into each H in generalHyperplanes,
     derives |F|-annihilation on connect_AD from card_nsmul_eq_zero_groupH1, proves the constants-reduction
     comparison, and proves finite fibres on integralS (taking Bertini hyperplane nonemptiness and nested
-    proper_connect_int as typed inputs); Proposition 4.3 (FiniteChoicesData) proves horizontal torus
-    integrality from horizontal S-integrality via semiabelian_lift_integral_at and vertical local
-    integrality from VerticalDVRTestData via DVR torus lifting (taking curve-to-surface spreading,
-    evaluated cocycle with entrywise valuation comparison cocycle_unif_split, integral S-image
-    S_img_integral_R over R, trivial A-image, and DVR lifting hypotheses as typed inputs); Theorem 4.4
+    proper_connect_int as typed inputs); Proposition 4.3 (FiniteChoicesData) uses genuine Mathlib scheme
+    objects (DiscreteSelmer/Defs/SurfaceSpreading.lean: SmoothQuasiProjectiveSurfaceOverCurve,
+    SemiabelianSchemeExtension, groupSchemeEtaleH1Over, and RelativeEtaleCoordinateDVR) and proves in Lean
+    H^1(R_v, S) -> H^1(K_v, S) injective (semiabelian_intToLoc_S_inj), Frac(R)-to-R valuative extension of
+    finite-cover points (valuative_extend_over_dvr from Mathlib IsProper.eq_valuativeCriterion, closing EGA
+    II Thm. 7.3.8 / Stacks 0BX5), the reduction identity at vHit and R-integrality of the reduced
+    difference, shared-uniformizer valuation equality, horizontal torus lifting, and vertical DVR torus
+    lifting (taking EGA IV_3 Thms. 8.10.5 & 12.2.4, Serre sec. 3.4 Thm. 3.4.1, and EGA IV_4 Prop. 17.11.4
+    / Stacks 02GH as typed inputs in SurfaceSpreadData, VerticalDVRSharedUnifData, and
+    VerticalDVRSchemeData); Theorem 4.4
     proves decompSubgroup = top from fibre_transitive, proves Function.Injective G0_to_S from the
     supplied twisted Chevalley exact sequence H^1(K, U_beta) -> H^1(K, G^0_beta) -> H^1(K, S_beta) with
     trivial U_twist beta, and proves c_v^* z local evaluation from local exactness and supplied
     pushforward compatibility hpush_z; Theorem 1.1 proves (i) <-> (ii) <-> (iii) and proves
     Sha_C(T) ->* Sha_X(T) injective by restricting the ambient MulEquiv on NormQuotient C.K L along
-    placeEmbed for the specific pullback (L, placeData) returned by C.pullbackCover from the regular
-    input cover L_0 / k(t) on abstract MainVarietyContext (geometric connectedness of the resulting L
-    over k and concrete realization for varieties and algebraic groups remain external).
-    (5) DiscreteSelmer/Witnesses/Consistency.lean provides kernel-verified witnesses for 21 of the 26
-    input structures declared in DiscreteSelmer/Defs/Core.lean (including LocalCurvePlaceData,
-    VerticalSpreadingData Q Q, AbelianPlaceFactor, TateHilbertDensityData,
-    SemiabelianGeneralHyperplaneData, VerticalDVRTestData, FiniteComponentShaInput, and
-    AbelianPointSpecData with all group carriers nontrivial); the five unwitnessed Section 2 structures
-    (CurvePullbackData, NumberFieldCurveData, BranchLocalDVRData, QSevenDimTorusData,
-    EverywhereGoodReductionData) and the low-transcendence-degree branch of MainVarietyContext are not
-    witnessed in Consistency.lean.
+    placeEmbed for the regular cover returned by C.pullbackCover on abstract MainVarietyContext (concrete
+    realization for varieties and algebraic groups remains external).
+    (5) DiscreteSelmer/Witnesses/SurfaceExamples.lean and DiscreteSelmer/Witnesses/Consistency.lean
+    provide kernel-verified witnesses for 27 of the 32 structures declared in
+    DiscreteSelmer/Defs/SurfaceSpreading.lean and DiscreteSelmer/Defs/Core.lean (including concrete Mathlib
+    schemes exampleCurveQ, exampleSurfaceQ, rank-1 semiabelian torus exampleSemiabelian,
+    exampleRelativeEtaleDVR, SurfaceSpreadData, VerticalDVRSharedUnifData, VerticalDVRSchemeData,
+    LocalCurvePlaceData, VerticalSpreadingData Q Q, AbelianPlaceFactor, TateHilbertDensityData,
+    SemiabelianGeneralHyperplaneData, FiniteComponentShaInput, and AbelianPointSpecData with all group
+    carriers nontrivial); the five unwitnessed Section 2 structures (CurvePullbackData,
+    NumberFieldCurveData, BranchLocalDVRData, QSevenDimTorusData, EverywhereGoodReductionData) and the
+    low-transcendence-degree branch of MainVarietyContext are not witnessed.
 review:
-  status: agent-reviewed
+  status: machine-checked
   reviewers: []
   notes: "The statements were compared with version 1 of the paper, and the proofs were checked with Lean's kernel, nanoda, and lake comparator."
 alignment:
@@ -319,7 +326,7 @@ alignment:
     lean: DiscreteSelmer.Paper.prop_4_2_hi_special
     module: RegistryChallenge
     status: proved
-  - source: "Proposition 4.3 (hi:choices), Section 4. For trdeg_Q K >= 2 (allowing dim U = 1), finiteness of a in H^1(K, S) matching c_v^* z locally, deducing horizontal torus integrality via semiabelian_lift_integral_at and vertical integrality from VerticalDVRTestData (FiniteChoicesData)."
+  - source: "Proposition 4.3 (hi:choices), Section 4. For trdeg_Q K >= 2 (allowing dim U = 1), finiteness of a in H^1(K, S) matching c_v^* z locally on scheme-level surface spreading (SurfaceSpreading.lean), proving H^1(R_v, S) -> H^1(K_v, S) injective, valuative extension over dvr.R (valuative_extend_over_dvr), R-integrality of the reduced difference, shared-uniformizer valuation equality, horizontal torus lifting, and vertical DVR torus lifting (FiniteChoicesData)."
     lean: DiscreteSelmer.Paper.prop_4_3_hi_choices
     module: RegistryChallenge
     status: proved

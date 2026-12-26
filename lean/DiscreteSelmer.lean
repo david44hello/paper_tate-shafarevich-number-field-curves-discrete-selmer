@@ -6,6 +6,8 @@ You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2
 -/
 module
 
+public import DiscreteSelmer.Defs.SurfaceSpreading
 public import DiscreteSelmer.Defs.Core
 public import DiscreteSelmer.Paper.Statements
+public import DiscreteSelmer.Witnesses.SurfaceExamples
 public import DiscreteSelmer.Witnesses.Consistency
